@@ -7,7 +7,7 @@
  * Adat: a teljes katalógus (props). Szűrés és rendezés: domain/search.ts.
  */
 import { useMemo, useState, type ReactNode } from 'react'
-import { emptyCatalogFilters, filterCatalog, sortCatalog, type CatalogFilters as Filters, type SortKey, type SortState } from '../../domain/search.ts'
+import { emptyCatalogFilters, filterCatalog, sortCatalog, type CatalogFilters as Filters, type CatalogSubset, type SortKey, type SortState } from '../../domain/search.ts'
 import { MAX_COMPARE_DATASETS } from '../../domain/compare.ts'
 import { getCompleteness } from '../../domain/completeness.ts'
 import { catalogCsvRows, datedFilename, downloadCsv } from '../../domain/csv.ts'
@@ -26,6 +26,7 @@ type Props = {
   /** Nagy képernyőn a harmadik oszlop tartalma (adatlap vagy áttekintés); kisebb képernyőn null. */
   panel: ReactNode
   openId: number | null
+  initialSubset?: CatalogSubset | null
 }
 
 const columns: Array<{ key: SortKey; numeric?: boolean }> = [
@@ -37,9 +38,10 @@ const columns: Array<{ key: SortKey; numeric?: boolean }> = [
   { key: 'category' },
 ]
 
-export default function CatalogPage({ databases, compareIds, onOpen, onToggleCompare, panel, openId }: Props) {
+export default function CatalogPage({ databases, compareIds, onOpen, onToggleCompare, panel, openId, initialSubset = null }: Props) {
   const { t } = useLang()
-  const [filters, setFilters] = useState<Filters>(emptyCatalogFilters)
+  // Ha az Áttekintésről érkezünk, a kiválasztott csoport szűrőként indul.
+  const [filters, setFilters] = useState<Filters>(() => ({ ...emptyCatalogFilters, subset: initialSubset }))
   const [sort, setSort] = useState<SortState>({ key: 'name', direction: 'asc' })
   const rows = useMemo(() => sortCatalog(filterCatalog(databases, filters), sort), [databases, filters, sort])
   const compareFull = compareIds.length >= MAX_COMPARE_DATASETS
@@ -65,6 +67,16 @@ export default function CatalogPage({ databases, compareIds, onOpen, onToggleCom
             </button>
           </div>
         </div>
+
+        {filters.subset && (
+          <div className="subset-bar">
+            <span className="quick-filters-label">{t(s.catalog.subsetFrom)}</span>
+            <button type="button" className="chip" aria-pressed="true" onClick={() => setFilters({ ...filters, subset: null })} aria-label={t(s.catalog.removeSubset(t(filters.subset.label)))}>
+              {t(filters.subset.label)} <span aria-hidden="true">×</span>
+            </button>
+            <a href="#/stats" className="subset-back">← {t(s.catalog.backToStats)}</a>
+          </div>
+        )}
 
         <QuickFilters databases={databases} filters={filters} onChange={setFilters} />
 

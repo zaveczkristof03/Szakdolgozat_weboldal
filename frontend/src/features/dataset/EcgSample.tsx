@@ -22,7 +22,7 @@ function range(end: number, step: number): number[] {
 }
 
 /** EKG-papír: 1 mm-es kis és 5 mm-es nagy négyzetek, rajta a jel. Minden koordináta mm-ben. */
-function Strip({ trace, label }: { trace: Trace; label: string }) {
+export function Strip({ trace, label }: { trace: Trace; label: string }) {
   const { widthMm: w, heightMm: h } = trace
   return (
     <svg className="ecg-strip" viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} preserveAspectRatio="xMinYMin meet">

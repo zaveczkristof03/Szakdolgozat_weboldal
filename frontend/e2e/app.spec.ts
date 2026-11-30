@@ -70,6 +70,30 @@ test('Áttekintés: a grafikonok a katalógusból számolnak, rámutatáskor lá
   await expect(leads.locator('.chart-detail')).toContainText('PTB-XL')
 })
 
+test('Áttekintés → Katalógus: egy sorra kattintva a Katalógus pontosan arra a csoportra szűrve nyílik meg', async ({ page }) => {
+  await open(page, '#/stats')
+  const frequency = page.locator('.chart', { has: page.getByRole('heading', { name: 'Mintavételezési frekvencia' }) })
+  await frequency.getByRole('row', { name: /^250 Hz/ }).click()
+  await expect(page).toHaveURL(/#\/catalog/)
+  await expect(page.locator('.subset-bar')).toContainText('Mintavételezési frekvencia: 250 Hz')
+  await expect(page.locator('.data-table tbody tr')).toHaveCount(9)
+  await page.locator('.subset-bar .chip').click()
+  await expect(page.locator('.data-table tbody tr')).toHaveCount(21)
+})
+
+test('Összehasonlítás: valódi jelrészletek közös léptékben; ahol nincs jel, ott „Nincs letöltött jel”', async ({ page }) => {
+  await open(page, '#/catalog')
+  for (const name of ['MIT-BIH Arrhythmia', 'PhysioNet/CinC Challenge 2017']) {
+    await page.locator('.data-table tbody tr', { hasText: name }).first().getByRole('checkbox').check()
+  }
+  await page.getByRole('link', { name: /Összehasonlítás/ }).click()
+  await expect(page.locator('.sample-row svg.ecg-strip')).toHaveCount(1)
+  await expect(page.locator('.sample-row')).toContainText('Nincs letöltött jel')
+  await expect(page.locator('tr.group-row').first()).toContainText('25 mm/s')
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  expect(results.violations.map((v) => `${v.id}: ${v.nodes.length} elem`)).toEqual([])
+})
+
 test('M11–M12: a nyelv és a sötét mód újratöltés után is megmarad', async ({ page }) => {
   await page.goto('/#/catalog')
   await page.getByRole('button', { name: 'EN', exact: true }).click()

@@ -84,7 +84,8 @@ webes felületen nincs jelszó és nincs írási végpont, tehát nincs mit felt
 | `fair.ts` | FAIR-elvekhez kapcsolódó dokumentációs ellenőrzések (x / y, nem pontszám). |
 | `compare.ts` | Az összehasonlító tábla sorai, eltérések, kulcsfontosságú eltérések. |
 | `csv.ts` | Biztonságos CSV-export. |
-| `ecgTrace.ts` | A jelrészlet kirajzolása szabványos EKG-papír-léptékben: 25 mm/s és 10 mm/mV (nagy kitérésnél 5 vagy 2,5 mm/mV, ezt a felirat jelzi). A hiányzó minta megszakítja a vonalat, nem kötjük át. |
+| `ecgTrace.ts` | A jelrészlet kirajzolása szabványos EKG-papír-léptékben: 25 mm/s és 10 mm/mV (nagy kitérésnél 5 vagy 2,5 mm/mV, ezt a felirat jelzi). A hiányzó minta megszakítja a vonalat, nem kötjük át. A `commonScale` az Összehasonlításhoz ad közös léptéket (azonos mm/mV és magasság), így a kitérések közvetlenül összevethetők. |
+| `overview.ts` | Az Áttekintés oldal csoportjai (frekvencia, elvezetés, méret, fókusz, kitöltöttség, FAIR). Minden csoport a hozzá tartozó adatbázisok azonosítóit is tartalmazza: egy sorra kattintva a Katalógus pontosan ezekre szűrve nyílik meg (`CatalogFilters.subset`), a szűrő egy címkével törölhető. |
 | `leads.ts` | Elvezetéstérkép: a jelnevekből (pl. „MLII”, „V5”, „aVF”) meghatározza a résztvevő elektródákat. Az általános nevek (pl. „ECG1”) „nem azonosítható” jelölést kapnak, nem találgatunk. |
 
 ## Kétnyelvű felület

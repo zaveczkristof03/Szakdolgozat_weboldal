@@ -4,8 +4,12 @@
  * - A kutatási szempontból kulcsfontosságú eltérések (méret, frekvencia,
  *   elvezetés, annotáció, formátum, licenc) jelölést kapnak.
  * A sorok listája a domain/compare.ts-ben van, így a CSV-export ugyanazt használja.
+ * Legfelül a kiválasztott adatbázisok valódi jelrészlete, közös léptékben (ha le van töltve).
  */
-import { Fragment, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
+import { api } from '../../api/client.ts'
+import { commonScale, layoutTrace, type EcgSample } from '../../domain/ecgTrace.ts'
+import { Strip } from '../dataset/EcgSample.tsx'
 import { evaluateComparison, MAX_COMPARE_DATASETS } from '../../domain/compare.ts'
 import { datedFilename, downloadCsv } from '../../domain/csv.ts'
 import { NOT_RECORDED } from '../../domain/format.ts'
@@ -27,6 +31,21 @@ export default function ComparePage({ databases, compareIds, onToggle, onReset }
   const rows = useMemo(() => evaluateComparison(selected, { differencesOnly, showMissing: true }, lang), [selected, differencesOnly, lang])
   const available = databases.filter((db) => !compareIds.includes(db.id))
   const full = compareIds.length >= MAX_COMPARE_DATASETS
+
+  // Jelrészletek: azonosító → minta, vagy null, ha nincs letöltve. Ami még töltődik, az hiányzik a térképből.
+  const [samples, setSamples] = useState<Record<number, EcgSample | null>>({})
+  useEffect(() => {
+    const controller = new AbortController()
+    for (const id of compareIds) {
+      api.getEcgSample(id, controller.signal)
+        .then((sample) => setSamples((current) => ({ ...current, [id]: sample })))
+        .catch(() => undefined)
+    }
+    return () => controller.abort()
+  }, [compareIds])
+  const loaded = selected.map((db) => samples[db.id])
+  const scale = commonScale(loaded.filter((sample): sample is EcgSample => Boolean(sample)).map((sample) => sample.values))
+  const showSamples = loaded.some(Boolean) && scale !== null
 
   const exportComparison = () => {
     const csv: unknown[][] = [['metadata_group', 'metadata_field', 'key_difference', ...selected.map((db) => db.name)]]
@@ -77,6 +96,28 @@ export default function ComparePage({ databases, compareIds, onToggle, onReset }
               </tr>
             </thead>
             <tbody>
+              {showSamples && (
+                <>
+                  <tr className="group-row"><th colSpan={selected.length + 1} scope="colgroup">{t(s.compare.sampleGroup(scale.gainMmPerMv))}</th></tr>
+                  <tr className="sample-row">
+                    <th scope="row">{t(s.compare.sampleRow)}</th>
+                    {selected.map((db, index) => {
+                      const sample = loaded[index]
+                      const trace = sample ? layoutTrace(sample.values, sample.fs, scale) : null
+                      return (
+                        <td key={db.id}>
+                          {sample && trace ? (
+                            <figure className="ecg-figure compact">
+                              <Strip trace={trace} label={t(s.sample.stripLabel(sample.signal))} />
+                              <figcaption>{sample.record} · {sample.signal} · {sample.fs} Hz</figcaption>
+                            </figure>
+                          ) : sample === null ? <span className="value-missing">{t(s.compare.noSample)}</span> : null}
+                        </td>
+                      )
+                    })}
+                  </tr>
+                </>
+              )}
               {rows.map((row, index) => {
                 const startsGroup = index === 0 || rows[index - 1].group.en !== row.group.en
                 const isKey = row.key && row.different && selected.length > 1

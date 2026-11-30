@@ -35,15 +35,37 @@ export type Trace = {
 
 const round = (value: number) => Math.round(value * 100) / 100
 
-export function layoutTrace(values: (number | null)[], fs: number): Trace | null {
-  const present = values.filter((value): value is number => value !== null && Number.isFinite(value))
+export type Scale = { gainMmPerMv: number; heightMm: number }
+
+function presentValues(values: (number | null)[]): number[] {
+  return values.filter((value): value is number => value !== null && Number.isFinite(value))
+}
+
+const pickGain = (span: number) =>
+  GAINS_MM_PER_MV.find((candidate) => span * candidate + 2 * MARGIN_MM <= MAX_HEIGHT_MM) ?? GAINS_MM_PER_MV[GAINS_MM_PER_MV.length - 1]
+// A magasságot 5 mm-es (nagy négyzet) egészre kerekítjük, hogy a rács szépen záródjon.
+const heightFor = (span: number, gain: number) => Math.ceil((span * gain + 2 * MARGIN_MM) / 5) * 5
+
+/**
+ * Közös lépték több jelhez (Összehasonlítás): mindegyik ugyanazzal a mm/mV-vel és
+ * ugyanakkora magasságban jelenik meg, így a kitérések közvetlenül összevethetők.
+ */
+export function commonScale(traces: Array<(number | null)[]>): Scale | null {
+  const spans = traces.map(presentValues).filter((values) => values.length >= 2).map((values) => Math.max(...values) - Math.min(...values))
+  if (!spans.length) return null
+  const span = Math.max(...spans)
+  const gainMmPerMv = pickGain(span)
+  return { gainMmPerMv, heightMm: heightFor(span, gainMmPerMv) }
+}
+
+export function layoutTrace(values: (number | null)[], fs: number, scale?: Scale): Trace | null {
+  const present = presentValues(values)
   if (present.length < 2 || !(fs > 0)) return null
 
   const min = Math.min(...present)
   const max = Math.max(...present)
-  const gain = GAINS_MM_PER_MV.find((candidate) => (max - min) * candidate + 2 * MARGIN_MM <= MAX_HEIGHT_MM) ?? GAINS_MM_PER_MV[GAINS_MM_PER_MV.length - 1]
-  // A magasságot 5 mm-es (nagy négyzet) egészre kerekítjük, hogy a rács szépen záródjon.
-  const heightMm = Math.ceil(((max - min) * gain + 2 * MARGIN_MM) / 5) * 5
+  const gain = scale?.gainMmPerMv ?? pickGain(max - min)
+  const heightMm = scale?.heightMm ?? heightFor(max - min, gain)
   const widthMm = round((values.length / fs) * PAPER_SPEED_MM_PER_S)
   // A jel függőlegesen középre kerül.
   const offset = (heightMm - (max - min) * gain) / 2

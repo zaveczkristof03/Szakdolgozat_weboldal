@@ -252,3 +252,28 @@ test('overview: one bar per FAIR check, counts never exceed the catalog size', (
   assert.equal(checks.length, fairDefinitions.reduce((acc, dimension) => acc + dimension.checks.length, 0))
   assert.ok(checks.every((bucket) => bucket.count >= 0 && bucket.count <= catalog.length))
 })
+
+import { commonScale } from '../src/domain/ecgTrace.ts'
+import { emptyCatalogFilters as noFilters, filterCatalog as applyFilters } from '../src/domain/search.ts'
+
+test('Összehasonlítás: közös lépték, a legnagyobb kitéréshez igazítva', () => {
+  const scale = commonScale([[0, 1], [0, 3], [null, null]])
+  assert.deepEqual(scale, { gainMmPerMv: 10, heightMm: 35 })
+  const small = layoutTrace([0, 1], 2, scale!)
+  assert.equal(small!.heightMm, 35)
+  assert.equal(small!.gainMmPerMv, 10)
+  assert.equal(commonScale([[null]]), null)
+})
+
+test('Áttekintés → Katalógus: a csoport pontosan a saját adatbázisait szűri', () => {
+  const dbs = [
+    { ...afdb, id: 1, frequency: 250 },
+    { ...afdb, id: 2, frequency: 360 },
+    { ...afdb, id: 3, frequency: null },
+  ]
+  const buckets = byFrequency(dbs)
+  const missing = buckets.find((bucket) => bucket.key === 'missing')!
+  assert.deepEqual(missing.ids, [3])
+  const shown = applyFilters(dbs, { ...noFilters, subset: { ids: buckets[0].ids, label: buckets[0].label } })
+  assert.deepEqual(shown.map((db) => db.id), [1])
+})

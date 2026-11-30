@@ -13,7 +13,7 @@
   --page: #f7f7f5;
   --ink: #1b1d21;
   --ink-muted: #5b6069;
-  --ink-faint: #6b717a; /* fehéren 4,9:1 (WCAG AA) */
+  --ink-faint: #61676f; /* fehéren 5,7:1, a zöldes kiemelt sorban is AA */
   --rule: #dedfe2;
   --rule-strong: #b8bbc1;
   /* Kiemelőszín: smaragdzöld. Fehéren 5,5:1 kontraszt (WCAG AA). */

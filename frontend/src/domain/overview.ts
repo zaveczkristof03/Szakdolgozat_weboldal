@@ -12,7 +12,8 @@ import { fairDefinitions } from './fair.ts'
 import { NOT_RECORDED } from './format.ts'
 import type { ECGDatabase } from './types.ts'
 
-export type Bucket = { key: string; label: Text; count: number; names: string[] }
+/** Egy csoport: címke, darabszám, és a hozzá tartozó adatbázisok (név és azonosító). */
+export type Bucket = { key: string; label: Text; count: number; names: string[]; ids: number[] }
 
 const shortName = (db: ECGDatabase) => db.short_name ?? db.name
 
@@ -27,8 +28,8 @@ function group(databases: ECGDatabase[], keyOf: (db: ECGDatabase) => number | st
   const buckets = [...groups.entries()]
     .sort(([a, dbsA], [b, dbsB]) =>
       order === 'count' ? dbsB.length - dbsA.length || String(a).localeCompare(String(b)) : Number(a) - Number(b))
-    .map(([key, dbs]) => ({ key: String(key), label: labelOf(key), count: dbs.length, names: dbs.map(shortName) }))
-  if (missing.length > 0) buckets.push({ key: 'missing', label: NOT_RECORDED, count: missing.length, names: missing.map(shortName) })
+    .map(([key, dbs]) => ({ key: String(key), label: labelOf(key), count: dbs.length, names: dbs.map(shortName), ids: dbs.map((db) => db.id) }))
+  if (missing.length > 0) buckets.push({ key: 'missing', label: NOT_RECORDED, count: missing.length, names: missing.map(shortName), ids: missing.map((db) => db.id) })
   return buckets
 }
 
@@ -67,7 +68,7 @@ export function byCompleteness(databases: ECGDatabase[]): Bucket[] {
   const total = getCompleteness(databases[0] ?? ({} as ECGDatabase)).total
   return [...groups.entries()]
     .sort(([a], [b]) => b - a)
-    .map(([present, dbs]) => ({ key: String(present), label: plain(`${present}/${total}`), count: dbs.length, names: dbs.map(shortName) }))
+    .map(([present, dbs]) => ({ key: String(present), label: plain(`${present}/${total}`), count: dbs.length, names: dbs.map(shortName), ids: dbs.map((db) => db.id) }))
 }
 
 /** FAIR-ellenőrzésenként: hány adatbázisnál teljesül (a sorrend a definíciók sorrendje). */
@@ -80,6 +81,7 @@ export function byFairCheck(databases: ECGDatabase[]): Bucket[] {
         label: { hu: `${dimension.key} · ${check.label.hu}`, en: `${dimension.key} · ${check.label.en}` },
         count: passing.length,
         names: passing.map(shortName),
+        ids: passing.map((db) => db.id),
       }
     }),
   )

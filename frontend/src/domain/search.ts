@@ -4,6 +4,7 @@
  * A teljes katalógus egyszer töltődik le, és a böngésző szűr – 21 rekordnál ez
  * azonnali, és minden oldal ugyanazt a teljes adatot látja.
  */
+import type { Text } from '../i18n/lang.ts'
 import type { ECGDatabase } from './types.ts'
 import { hasText } from './format.ts'
 import { matchesAnnotation, type AnnotationFocus } from './matching.ts'
@@ -16,7 +17,11 @@ export type CatalogFilters = {
   license: string
   annotation: AnnotationFocus | 'all'
   fileFormat: string
+  /** Az Áttekintés egy csoportja (pl. „250 Hz”): pontosan ezek az adatbázisok látszanak. */
+  subset: CatalogSubset | null
 }
+
+export type CatalogSubset = { ids: number[]; label: Text }
 
 export const emptyCatalogFilters: CatalogFilters = {
   search: '',
@@ -26,6 +31,7 @@ export const emptyCatalogFilters: CatalogFilters = {
   license: 'all',
   annotation: 'all',
   fileFormat: 'all',
+  subset: null,
 }
 
 /** Belső kulcs a licenc nélküli rekordokhoz (a szűrőben fordítva jelenik meg). */
@@ -52,6 +58,7 @@ export function filterCatalog(databases: ECGDatabase[], filters: CatalogFilters)
   return databases.filter((db) => {
     if (query && !datasetSearchText(db).includes(query)) return false
     // Ismeretlen frekvencia nem felel meg egy minimum-feltételnek.
+    if (filters.subset && !filters.subset.ids.includes(db.id)) return false
     if (filters.minFrequency > 0 && (db.frequency === null || db.frequency < filters.minFrequency)) return false
     if (filters.category !== 'all' && db.category !== filters.category) return false
     if (filters.leads !== 'all' && db.leads !== Number(filters.leads)) return false
