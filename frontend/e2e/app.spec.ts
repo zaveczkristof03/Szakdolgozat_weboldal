@@ -53,6 +53,7 @@ test('M7: legfeljebb négy adatbázis jelölhető ki összehasonlításra', asyn
 
   // Az összehasonlító táblázatban minden mezőcsoport fejléce csak egyszer jelenik meg.
   await page.getByRole('link', { name: /Összehasonlítás/ }).click()
+  await expect(page.locator('tr.group-row').first()).toBeVisible()
   const groups = await page.locator('tr.group-row').allTextContents()
   expect(groups.length).toBeGreaterThan(1)
   expect(new Set(groups).size).toBe(groups.length)
@@ -81,14 +82,13 @@ test('Áttekintés → Katalógus: egy sorra kattintva a Katalógus pontosan arr
   await expect(page.locator('.data-table tbody tr')).toHaveCount(21)
 })
 
-test('Összehasonlítás: valódi jelrészletek közös léptékben; ahol nincs jel, ott „Nincs letöltött jel”', async ({ page }) => {
+test('Összehasonlítás: valódi jelrészletek közös léptékben, minden kijelölt adatbázisnál', async ({ page }) => {
   await open(page, '#/catalog')
   for (const name of ['MIT-BIH Arrhythmia', 'PhysioNet/CinC Challenge 2017']) {
     await page.locator('.data-table tbody tr', { hasText: name }).first().getByRole('checkbox').check()
   }
   await page.getByRole('link', { name: /Összehasonlítás/ }).click()
-  await expect(page.locator('.sample-row svg.ecg-strip')).toHaveCount(1)
-  await expect(page.locator('.sample-row')).toContainText('Nincs letöltött jel')
+  await expect(page.locator('.sample-row svg.ecg-strip')).toHaveCount(2)
   await expect(page.locator('tr.group-row').first()).toContainText('25 mm/s')
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.length} elem`)).toEqual([])
