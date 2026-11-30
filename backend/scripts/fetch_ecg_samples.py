@@ -36,10 +36,16 @@ DURATION_S = 3.0
 # A felvétel elején gyakran van beállási zaj vagy leesett elektróda (lapos vonal).
 # Ezért sorban kipróbáljuk ezeket a kezdőpontokat, és az első olyan ablakot vesszük,
 # amelyben a jel csúcstól csúcsig legalább MIN_PEAK_TO_PEAK_MV kitérésű (azaz
-# látszanak benne a szívverések). Ha egyik sem ilyen, az első ablak marad, és a
+# látszanak benne a szívverések), és nem négyszögjel (lásd lent). Ha egyik sem ilyen, az első ablak marad, és a
 # szkript ezt kiírja – a jelet nem erősítjük fel és nem módosítjuk.
 CANDIDATE_STARTS_S = (10.0, 60.0, 300.0, 600.0, 1800.0)
 MIN_PEAK_TO_PEAK_MV = 0.3
+# Négyszögjel (kalibráció vagy leesett elektróda) kiszűrése: az EKG-ban a minták
+# zöme egy alapvonal körül van, csak a rövid csúcsok érik el a szélső értékeket.
+# Ha a minták legalább SQUARE_SHARE része a felső ÉS az alsó EDGE_BAND sávban is ül,
+# az ablak négyszögjel, nem EKG.
+EDGE_BAND = 0.15
+SQUARE_SHARE = 0.2
 
 # Ahol a RECORDS lista első eleme nem a katalógusban leírt változat, ott itt
 # rögzítjük, melyik felvételt használjuk. Minden kivétel indokolt:
@@ -121,6 +127,23 @@ def candidate_records(wfdb: Any, database: str, prefix: str = "", depth: int = 0
     return found[:MAX_CANDIDATES]
 
 
+def looks_square(values: list[float | None]) -> bool:
+    present = [value for value in values if value is not None]
+    if not present:
+        return False
+    low, high = min(present), max(present)
+    span = high - low
+    if span <= 0:
+        return False
+    top = sum(value >= high - EDGE_BAND * span for value in present) / len(present)
+    bottom = sum(value <= low + EDGE_BAND * span for value in present) / len(present)
+    return top >= SQUARE_SHARE and bottom >= SQUARE_SHARE
+
+
+def usable(values: list[float | None]) -> bool:
+    return peak_to_peak(values) >= MIN_PEAK_TO_PEAK_MV and not looks_square(values)
+
+
 def fetch_sample(wfdb: Any, database: str) -> dict[str, Any]:
     override = RECORD_OVERRIDES.get(database)
     candidates = [override] if override else candidate_records(wfdb, database, RECORD_LIST_DIRS.get(database, ""))
@@ -159,11 +182,11 @@ def fetch_sample(wfdb: Any, database: str) -> dict[str, Any]:
     start, values = starts[0], read_window(starts[0])
     for candidate in starts:
         window = values if candidate == starts[0] else read_window(candidate)
-        if peak_to_peak(window) >= MIN_PEAK_TO_PEAK_MV:
+        if usable(window):
             start, values = candidate, window
             break
     else:
-        print(f"      figyelem: {database} – egyik ablakban sincs {MIN_PEAK_TO_PEAK_MV} mV kitérés, az első maradt")
+        print(f"      figyelem: {database} – egyik ablak sem tűnik EKG-nak (lapos vagy négyszögjel), az első maradt")
 
     return {
         "record": record,

@@ -102,7 +102,8 @@ def test_fetch_sample_skips_flat_start(tmp_path: Path) -> None:
 
     fs = 100
     t = np.arange(fs * 120) / fs
-    signal = np.where(t < 50, 0.0, np.sin(2 * np.pi * 1.2 * t))
+    beats = np.exp(-(((t % 0.8) - 0.4) ** 2) / (2 * 0.02**2)) * 2.0  # rövid, R-hullámszerű csúcsok
+    signal = np.where(t < 50, 0.0, beats)
     wfdb.wrsamp("flat", fs=fs, units=["mV"], sig_name=["II"], p_signal=signal.reshape(-1, 1), fmt=["16"], write_dir=str(tmp_path))
     local = SimpleNamespace(
         get_record_list=lambda database: ["flat"],
@@ -118,3 +119,24 @@ def test_record_list_dir_prefix() -> None:
     listing = {"c/1.0.0/training": ["A00/A00001", "A00/A00002"]}
     fake = SimpleNamespace(get_record_list=lambda location: listing[location])
     assert fetcher.candidate_records(fake, "c/1.0.0", "training/")[0] == "training/A00/A00001"
+
+
+def _beats(seconds: float = 3.0, fs: int = 250) -> list[float]:
+    import math
+
+    return [round(1.8 * math.exp(-(((i / fs) % 0.8 - 0.4) ** 2) / (2 * 0.02**2)) - 0.1, 4) for i in range(int(seconds * fs))]
+
+
+def test_looks_square_flags_calibration_pulse() -> None:
+    """Négyszögjel (pl. kalibráció, leesett elektróda): nem EKG, ezt az ablakot átugorjuk."""
+    square = [0.7 if (i // 160) % 2 else -0.7 for i in range(384)]
+    assert fetcher.looks_square(square)
+    assert not fetcher.usable(square)
+
+
+def test_looks_square_keeps_ecg_like_signal() -> None:
+    beats = _beats()
+    assert not fetcher.looks_square(beats)
+    assert not fetcher.looks_square([-value for value in beats])  # fordított polaritású elvezetés (pl. aVR)
+    assert fetcher.usable(beats)
+    assert not fetcher.looks_square([None, None])
