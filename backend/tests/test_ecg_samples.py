@@ -93,3 +93,28 @@ def test_candidate_records_descends_into_folders_and_skips_header_only() -> None
     sample = fetcher.fetch_sample(header_only, "db/1.0.0")
     assert calls == ["a", "b"]
     assert sample["record"] == "b"
+
+
+def test_fetch_sample_skips_flat_start(tmp_path: Path) -> None:
+    """Ha az elején lapos a jel (pl. leesett elektróda), a következő ablakot választja."""
+    wfdb = pytest.importorskip("wfdb")
+    import numpy as np
+
+    fs = 100
+    t = np.arange(fs * 120) / fs
+    signal = np.where(t < 50, 0.0, np.sin(2 * np.pi * 1.2 * t))
+    wfdb.wrsamp("flat", fs=fs, units=["mV"], sig_name=["II"], p_signal=signal.reshape(-1, 1), fmt=["16"], write_dir=str(tmp_path))
+    local = SimpleNamespace(
+        get_record_list=lambda database: ["flat"],
+        rdheader=lambda name, pn_dir: wfdb.rdheader(str(tmp_path / name)),
+        rdrecord=lambda name, pn_dir, **kwargs: wfdb.rdrecord(str(tmp_path / name), **kwargs),
+    )
+    sample = fetcher.fetch_sample(local, "teszt/1.0.0")
+    assert sample["start_s"] == 60.0
+    assert fetcher.peak_to_peak(sample["values"]) > 1.5
+
+
+def test_record_list_dir_prefix() -> None:
+    listing = {"c/1.0.0/training": ["A00/A00001", "A00/A00002"]}
+    fake = SimpleNamespace(get_record_list=lambda location: listing[location])
+    assert fetcher.candidate_records(fake, "c/1.0.0", "training/")[0] == "training/A00/A00001"

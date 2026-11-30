@@ -33,13 +33,24 @@ CATALOG_PATH = BACKEND_DIR / "data" / "catalog.json"
 OUTPUT_PATH = BACKEND_DIR / "data" / "ecg_samples.json"
 
 DURATION_S = 3.0
-# A felvétel elején gyakran van beállási zaj, ezért ha elég hosszú, 10 s-tól vágunk.
-PREFERRED_START_S = 10.0
+# A felvétel elején gyakran van beállási zaj vagy leesett elektróda (lapos vonal).
+# Ezért sorban kipróbáljuk ezeket a kezdőpontokat, és az első olyan ablakot vesszük,
+# amelyben a jel csúcstól csúcsig legalább MIN_PEAK_TO_PEAK_MV kitérésű (azaz
+# látszanak benne a szívverések). Ha egyik sem ilyen, az első ablak marad, és a
+# szkript ezt kiírja – a jelet nem erősítjük fel és nem módosítjuk.
+CANDIDATE_STARTS_S = (10.0, 60.0, 300.0, 600.0, 1800.0)
+MIN_PEAK_TO_PEAK_MV = 0.3
 
 # Ahol a RECORDS lista első eleme nem a katalógusban leírt változat, ott itt
 # rögzítjük, melyik felvételt használjuk. Minden kivétel indokolt:
 # - PTB-XL: a lista a 100 Hz-es lekicsinyített változattal kezdődik, a katalógus
 #   az eredeti 500 Hz-es felvételeket írja le.
+# Ahol a gyökérben nincs RECORDS lista, itt adjuk meg, melyik almappa listáját használjuk.
+# - Challenge 2017: a felvételek a training mappában vannak.
+RECORD_LIST_DIRS: dict[str, str] = {
+    "challenge-2017/1.0.0": "training/",
+}
+
 RECORD_OVERRIDES: dict[str, str] = {
     "ptb-xl/1.0.3": "records500/00000/00001_hr",
 }
@@ -80,6 +91,11 @@ def choose_signal(names: list[str], units: list[str]) -> int | None:
     return None
 
 
+def peak_to_peak(values: list[float | None]) -> float:
+    present = [value for value in values if value is not None]
+    return max(present) - min(present) if len(present) >= 2 else 0.0
+
+
 def split_record_path(database: str, record: str) -> tuple[str, str]:
     """``records500/00000/00001_hr`` → (``ptb-xl/1.0.3/records500/00000``, ``00001_hr``)."""
     if "/" in record:
@@ -107,7 +123,7 @@ def candidate_records(wfdb: Any, database: str, prefix: str = "", depth: int = 0
 
 def fetch_sample(wfdb: Any, database: str) -> dict[str, Any]:
     override = RECORD_OVERRIDES.get(database)
-    candidates = [override] if override else candidate_records(wfdb, database)
+    candidates = [override] if override else candidate_records(wfdb, database, RECORD_LIST_DIRS.get(database, ""))
     header = None
     for record in candidates:
         pn_dir, record_name = split_record_path(database, record)
@@ -126,17 +142,28 @@ def fetch_sample(wfdb: Any, database: str) -> dict[str, Any]:
     fs = float(header.fs)
     length = int(header.sig_len or 0)
     needed = int(round(DURATION_S * fs))
-    start = int(PREFERRED_START_S * fs) if length >= int((PREFERRED_START_S + DURATION_S) * fs) else 0
-    if length and start + needed > length:
+    if length and needed > length:
         raise ValueError("a felvétel rövidebb 3 másodpercnél")
-
-    signal = wfdb.rdrecord(record_name, pn_dir=pn_dir, sampfrom=start, sampto=start + needed, channels=[index])
+    starts = [int(seconds * fs) for seconds in CANDIDATE_STARTS_S if not length or int(seconds * fs) + needed <= length] or [0]
     factor = UNIT_TO_MV[units[index].strip().lower()]
-    values: list[float | None] = []
-    for row in signal.p_signal:
-        value = float(row[0])
-        # A WFDB a hiányzó mintát NaN-ként adja vissza: ezt hiányként tartjuk meg.
-        values.append(None if value != value else round(value * factor, 4))
+
+    def read_window(start: int) -> list[float | None]:
+        signal = wfdb.rdrecord(record_name, pn_dir=pn_dir, sampfrom=start, sampto=start + needed, channels=[index])
+        window: list[float | None] = []
+        for row in signal.p_signal:
+            value = float(row[0])
+            # A WFDB a hiányzó mintát NaN-ként adja vissza: ezt hiányként tartjuk meg.
+            window.append(None if value != value else round(value * factor, 4))
+        return window
+
+    start, values = starts[0], read_window(starts[0])
+    for candidate in starts:
+        window = values if candidate == starts[0] else read_window(candidate)
+        if peak_to_peak(window) >= MIN_PEAK_TO_PEAK_MV:
+            start, values = candidate, window
+            break
+    else:
+        print(f"      figyelem: {database} – egyik ablakban sincs {MIN_PEAK_TO_PEAK_MV} mV kitérés, az első maradt")
 
     return {
         "record": record,
