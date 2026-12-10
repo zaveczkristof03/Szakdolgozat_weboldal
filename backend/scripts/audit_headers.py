@@ -34,7 +34,7 @@ CATALOG_PATH = BACKEND_DIR / "data" / "catalog.json"
 OUTPUT_PATH = BACKEND_DIR / "data" / "header_audit.json"
 BASE_URL = "https://physionet.org/files/"
 
-MAX_RECORDS = 60          # ennyi felvétel fejlécét olvassuk legfeljebb adatbázisonként
+MAX_RECORDS = 100         # ennyi felvétel fejlécét olvassuk legfeljebb adatbázisonként
 MAX_FOLDERS = 4           # mappákra bontott listánál szintenként ennyi mappába lépünk be
 # Ahol a RECORDS lista több változatot is felsorol, csak a katalógusban leírtat nézzük.
 RECORD_FILTERS: dict[str, str] = {"ptb-xl/1.0.3": "records500/"}
@@ -100,10 +100,13 @@ def read_one(wfdb: Any, requests: Any, database: str, record: str) -> dict[str, 
         return {"record": record, "error": f"{type(exc).__name__}: {exc}"}
     names = list(header.sig_name or [])
     files = sorted(set(header.file_name or []))
-    has_signal_file = bool(files) and all(
-        requests.head(f"{BASE_URL}{pn_dir}/{f}", timeout=30, allow_redirects=True).status_code == 200
-        for f in files
-    )
+    try:
+        has_signal_file: bool | None = bool(files) and all(
+            requests.head(f"{BASE_URL}{pn_dir}/{f}", timeout=60, allow_redirects=True).status_code == 200
+            for f in files
+        )
+    except Exception:  # noqa: BLE001 – hálózati hiba: nem tudjuk, ezt jelöljük
+        has_signal_file = None
     fs = float(header.fs) if header.fs else None
     return {
         "record": record,
@@ -127,7 +130,9 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "records_checked": len(rows),
         "header_errors": len(rows) - len(ok),
-        "records_without_signal_file": [r["record"] for r in ok if not r["has_signal_file"]],
+        "records_without_signal_file": [r["record"] for r in ok if r["has_signal_file"] is False],
+        "signal_file_check_failed": sum(r["has_signal_file"] is None for r in ok),
+        "channel_layouts": sorted({" ".join(r["signal_names"]) for r in ok})[:12],
         "signal_channels": span("n_sig"),
         "ecg_leads": span("ecg"),
         "frequencies": sorted({r["fs"] for r in ok if r["fs"]}),
@@ -138,20 +143,7 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def print_notices(start: int, end: int) -> int:
-    """A kész eredmény tömör kiírása GitHub Actions-megjegyzésként (adatbázisonként egy sor)."""
-    data = json.loads(OUTPUT_PATH.read_text(encoding="utf-8"))["databases"]
-    for database, s in list(data.items())[start:end]:
-        compact = {k: s.get(k) for k in ("records_listed", "records_checked", "header_errors",
-                                         "records_without_signal_file", "signal_channels", "ecg_leads",
-                                         "frequencies", "seconds", "non_ecg_signals", "units", "catalog", "error")}
-        print(f"::notice title={database}::{json.dumps(compact, ensure_ascii=False)}")
-    return 0
-
-
 def main() -> int:
-    if len(sys.argv) == 4 and sys.argv[1] == "--notices":
-        return print_notices(int(sys.argv[2]), int(sys.argv[3]))
     try:
         import requests
         import wfdb
@@ -170,14 +162,15 @@ def main() -> int:
         except Exception as exc:  # noqa: BLE001
             result[database] = {"error": f"RECORDS: {type(exc).__name__}: {exc}"}
             continue
-        with ThreadPoolExecutor(max_workers=8) as pool:
-            rows = list(pool.map(lambda r: read_one(wfdb, requests, database, r), records))
+        session = requests.Session()
+        session.mount("https://", requests.adapters.HTTPAdapter(max_retries=requests.adapters.Retry(total=4, backoff_factor=2)))
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            rows = list(pool.map(lambda r: read_one(wfdb, session, database, r), records))
         summary = summarize(rows)
         summary["records_listed"] = total
         summary["catalog"] = {k: entry.get(k) for k in ("records", "frequency", "leads", "signal_channels")}
         result[database] = summary
-        print(f"   {summary['records_checked']} fejléc, csatorna {summary['signal_channels']}, "
-              f"EKG {summary['ecg_leads']}, fs {summary['frequencies']}", flush=True)
+        print("AUDIT " + json.dumps({"db": database, **summary}, ensure_ascii=False), flush=True)
     OUTPUT_PATH.write_text(
         json.dumps({"generated": date.today().isoformat(), "max_records": MAX_RECORDS, "databases": result},
                    ensure_ascii=False, indent=1) + "\n",

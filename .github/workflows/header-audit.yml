@@ -1,7 +1,7 @@
 # A katalógus technikai metaadatainak ellenőrzése a PhysioNet fejlécfájljai alapján.
 # Kézzel indítható, illetve lefut, ha az ellenőrző szkript változik. Csak olvas:
-# az eredményt (header_audit.json) letölthető munkatermékként (artifact) és
-# adatbázisonkénti összefoglaló megjegyzésként (annotation) adja vissza.
+# az eredményt (header_audit.json) letölthető munkatermékként (artifact) adja vissza,
+# és adatbázisonként egy „AUDIT {...}” sorban a futási naplóba is kiírja.
 name: Header audit
 
 on:
@@ -30,9 +30,3 @@ jobs:
         with:
           name: header-audit
           path: backend/data/header_audit.json
-      - name: Összefoglaló 1/3
-        run: python backend/scripts/audit_headers.py --notices 0 7
-      - name: Összefoglaló 2/3
-        run: python backend/scripts/audit_headers.py --notices 7 14
-      - name: Összefoglaló 3/3
-        run: python backend/scripts/audit_headers.py --notices 14 21
