@@ -16,7 +16,8 @@
     "noEmit": true,
     "jsx": "react-jsx",
 
-    /* Linting */
+    /* Linting – a szigorú mód (benne a strictNullChecks) a TypeScript 7-ben alapértelmezett, itt kifejezetten is rögzítjük */
+    "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,

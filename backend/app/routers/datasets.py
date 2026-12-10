@@ -14,7 +14,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, HTTPException, Query, status
 
 from .. import config, db
-from ..fields import SORTABLE_FIELDS
+from ..fields import ANNOTATION_TYPES, SEARCH_FIELDS, SORTABLE_FIELDS
 from ..schemas import DatasetPage, DatasetRecord
 
 router = APIRouter(prefix="/datasets", tags=["datasets"])
@@ -32,7 +32,8 @@ def list_datasets() -> list[dict[str, Any]]:
     """A teljes katalógus. A frontend ezt tölti be egyszer, és kliensoldalon szűr."""
     with db.connect() as connection:
         rows = connection.execute(f"SELECT * FROM {db.TABLE} ORDER BY name COLLATE NOCASE, id").fetchall()
-    return [db.row_to_dict(row) for row in rows]
+        types = db.annotation_types_by_dataset(connection)
+    return [db.row_to_dict(row, types) for row in rows]
 
 
 @router.get("/search", response_model=DatasetPage)
@@ -41,25 +42,28 @@ def search_datasets(
     category: str | None = Query(default=None, max_length=150),
     min_frequency: int | None = Query(default=None, ge=1),
     leads: int | None = Query(default=None, ge=1),
+    annotation_type: Literal[ANNOTATION_TYPES] | None = None,  # type: ignore[valid-type]
     file_format: str | None = Query(default=None, max_length=300),
     license: str | None = Query(default=None, max_length=300),
     access_conditions: str | None = Query(default=None, max_length=1000),
-    sort_by: Literal["name", "records", "frequency", "leads", "category", "last_verified"] = "name",
+    sort_by: Literal["name", "records", "subject_count", "frequency", "leads", "category", "last_verified"] = "name",
     sort_direction: Literal["asc", "desc"] = "asc",
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=100),
 ) -> DatasetPage:
-    """Szerveroldali keresés lapozással (más kliensek, pl. szkriptek számára)."""
+    """Szerveroldali keresés lapozással (más kliensek, pl. szkriptek számára).
+
+    A feltételek ÉS kapcsolatban állnak. Hiányzó (NULL) érték egyetlen szűrőnek sem
+    felel meg (pl. ismeretlen frekvencia nem „legalább 500 Hz”). A rendezésnél a
+    hiányzó érték iránytól függetlenül a lista végére kerül, mint a felületen.
+    """
     clauses: list[str] = []
     parameters: list[Any] = []
     if q and q.strip():
-        term = f"%{q.strip()}%"
-        clauses.append(
-            "(name LIKE ? COLLATE NOCASE OR short_name LIKE ? COLLATE NOCASE OR "
-            "description LIKE ? COLLATE NOCASE OR category LIKE ? COLLATE NOCASE OR "
-            "annotations LIKE ? COLLATE NOCASE)"
-        )
-        parameters.extend([term] * 5)
+        # LIKE helyett instr(lower(...)): a % és _ karakterek így nem helyettesítő jelek.
+        term = q.strip().lower()
+        clauses.append("(" + " OR ".join(f"instr(lower(coalesce({field}, '')), ?) > 0" for field in SEARCH_FIELDS) + ")")
+        parameters.extend([term] * len(SEARCH_FIELDS))
     for column, value in (("category", category), ("file_format", file_format), ("license", license), ("access_conditions", access_conditions)):
         if value and value.strip():
             clauses.append(f"{column} = ? COLLATE NOCASE")
@@ -70,6 +74,9 @@ def search_datasets(
     if leads is not None:
         clauses.append("leads = ?")
         parameters.append(leads)
+    if annotation_type is not None:
+        clauses.append(f"EXISTS (SELECT 1 FROM {db.ANNOTATIONS} a WHERE a.dataset_id = {db.TABLE}.id AND a.annotation_type = ?)")
+        parameters.append(annotation_type)
 
     where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
     order = "DESC" if sort_direction == "desc" else "ASC"
@@ -77,16 +84,18 @@ def search_datasets(
     with db.connect() as connection:
         total = connection.execute(f"SELECT COUNT(*) AS total FROM {db.TABLE}{where}", parameters).fetchone()["total"]
         rows = connection.execute(
-            f"SELECT * FROM {db.TABLE}{where} ORDER BY {SORTABLE_FIELDS[sort_by]} {order}, id ASC LIMIT ? OFFSET ?",
+            f"SELECT * FROM {db.TABLE}{where} ORDER BY {sort_by} IS NULL, {SORTABLE_FIELDS[sort_by]} {order}, name COLLATE NOCASE, id "
+            "LIMIT ? OFFSET ?",
             (*parameters, page_size, offset),
         ).fetchall()
-    return DatasetPage(items=[db.row_to_dict(row) for row in rows], total=total, page=page, page_size=page_size)
+        types = db.annotation_types_by_dataset(connection)
+    return DatasetPage(items=[db.row_to_dict(row, types) for row in rows], total=total, page=page, page_size=page_size)
 
 
 @router.get("/{dataset_id}", response_model=DatasetRecord)
 def get_dataset(dataset_id: int) -> dict[str, Any]:
     with db.connect() as connection:
-        return db.row_to_dict(require_existing(connection, dataset_id))
+        return db.row_to_dict(require_existing(connection, dataset_id), db.annotation_types_by_dataset(connection))
 
 
 def load_ecg_samples() -> dict[str, Any]:

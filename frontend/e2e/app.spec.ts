@@ -62,9 +62,9 @@ test('M7: legfeljebb négy adatbázis jelölhető ki összehasonlításra', asyn
 test('Áttekintés: a grafikonok a katalógusból számolnak, rámutatáskor látszanak az adatbázisok', async ({ page }) => {
   await open(page, '#/stats')
   await expect(page.getByRole('heading', { level: 1, name: 'A katalógus áttekintése' })).toBeVisible()
-  await expect(page.locator('.chart')).toHaveCount(6)
+  await expect(page.locator('.chart')).toHaveCount(7)
 
-  const leads = page.locator('.chart', { has: page.getByRole('heading', { name: 'Elvezetések száma' }) })
+  const leads = page.locator('.chart', { has: page.getByRole('heading', { name: 'EKG-elvezetések száma' }) })
   const twelve = leads.getByRole('row', { name: /^12 / })
   await expect(twelve).toContainText('4')
   await twelve.hover()

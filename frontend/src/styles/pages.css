@@ -318,6 +318,7 @@
 .compare-table tr.is-key-difference th[scope='row'] { color: var(--ink); font-weight: 500; }
 .compare-table tr.is-key-difference td { background: var(--accent-tint); }
 .key-mark { color: var(--accent); font-size: 0.8rem; font-weight: 400; }
+.incomparable-mark { color: var(--ink-muted); font-size: 0.8rem; font-weight: 400; font-style: italic; }
 
 /* ---- Módszertan: olvasható, cikkszerű szöveg ---- */
 .prose { max-width: 880px; }

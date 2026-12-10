@@ -8,8 +8,11 @@
     "subject_count": 47,
     "frequency": 360,
     "leads": 2,
+    "signal_channels": 2,
     "category": "Arrhythmia",
     "duration": "Approximately 30 minutes per recording",
+    "duration_min_s": 1805.6,
+    "duration_max_s": 1805.6,
     "annotations": "Expert-reviewed beat, rhythm and signal-quality annotations",
     "file_format": "WFDB",
     "version": "1.0.0",
@@ -21,7 +24,12 @@
     "access_conditions": "Open access. Anyone can access the files, as long as they conform to the terms of the specified license.",
     "lightwave_database_id": "mitdb/1.0.0",
     "last_verified": "2026-10-28",
-    "description": "48 approximately half-hour, two-channel ECG recordings from 47 subjects. Includes expert-reviewed reference annotations for heartbeats and rhythms."
+    "description": "48 approximately half-hour, two-channel ECG recordings from 47 subjects. Includes expert-reviewed reference annotations for heartbeats and rhythms.",
+    "annotation_types": [
+      "beat",
+      "rhythm",
+      "signal-quality"
+    ]
   },
   {
     "id": 2,
@@ -32,8 +40,11 @@
     "subject_count": 18869,
     "frequency": 500,
     "leads": 12,
+    "signal_channels": 12,
     "category": "Multiple conditions",
     "duration": "10 seconds per recording",
+    "duration_min_s": 10.0,
+    "duration_max_s": 10.0,
     "annotations": "Diagnostic statements and ECG metadata",
     "file_format": "WFDB",
     "version": "1.0.3",
@@ -45,19 +56,25 @@
     "access_conditions": "Open access. Anyone can access the files, as long as they conform to the terms of the specified license.",
     "lightwave_database_id": "ptb-xl/1.0.3",
     "last_verified": "2026-10-28",
-    "description": "Version 1.0.3 contains 21,799 clinical 12-lead ECG recordings from 18,869 patients. The dataset also provides a downsampled version at 100 Hz."
+    "description": "Version 1.0.3 contains 21,799 clinical 12-lead ECG recordings from 18,869 patients. The dataset also provides a downsampled version at 100 Hz.",
+    "annotation_types": [
+      "diagnostic"
+    ]
   },
   {
     "id": 3,
     "name": "MIT-BIH Atrial Fibrillation",
     "short_name": "AFDB",
     "records": 25,
-    "records_label": "Long-term ECG recordings",
+    "records_label": "Long-term ECG records (23 of 25 include signal files)",
     "subject_count": null,
     "frequency": 250,
     "leads": 2,
+    "signal_channels": 2,
     "category": "Atrial fibrillation",
     "duration": "10 hours per recording",
+    "duration_min_s": 33300.0,
+    "duration_max_s": 36823.0,
     "annotations": "Rhythm annotations and unaudited beat annotations",
     "file_format": "WFDB",
     "version": "1.0.0",
@@ -69,7 +86,11 @@
     "access_conditions": "Open access. Anyone can access the files, as long as they conform to the terms of the specified license.",
     "lightwave_database_id": "afdb/1.0.0",
     "last_verified": "2026-10-28",
-    "description": "25 long-term ECG records, mostly from subjects with paroxysmal atrial fibrillation. Two ECG signals are available for 23 records; two records contain annotation files without corresponding signal data files."
+    "description": "25 long-term ECG records, mostly from subjects with paroxysmal atrial fibrillation. Two ECG signals are available for 23 records; two records contain annotation files without corresponding signal data files.",
+    "annotation_types": [
+      "beat",
+      "rhythm"
+    ]
   },
   {
     "id": 4,
@@ -80,8 +101,11 @@
     "subject_count": 79,
     "frequency": 250,
     "leads": 2,
+    "signal_channels": 2,
     "category": "ST-T changes",
     "duration": "2 hours per recording",
+    "duration_min_s": 7200.0,
+    "duration_max_s": 7200.0,
     "annotations": "ST-segment, T-wave, rhythm and signal-quality annotations",
     "file_format": "WFDB",
     "version": "1.0.0",
@@ -93,7 +117,12 @@
     "access_conditions": "Open access. Anyone can access the files, as long as they conform to the terms of the specified license.",
     "lightwave_database_id": "edb/1.0.0",
     "last_verified": "2026-10-28",
-    "description": "90 annotated two-hour ambulatory ECG recordings from 79 subjects. Each recording contains two signals and annotations for ST-segment and T-wave changes."
+    "description": "90 annotated two-hour ambulatory ECG recordings from 79 subjects. Each recording contains two signals and annotations for ST-segment and T-wave changes.",
+    "annotation_types": [
+      "rhythm",
+      "st",
+      "signal-quality"
+    ]
   },
   {
     "id": 5,
@@ -104,8 +133,11 @@
     "subject_count": null,
     "frequency": 128,
     "leads": 2,
+    "signal_channels": 2,
     "category": "Arrhythmia",
     "duration": "14–22 hours per recording",
+    "duration_min_s": 50160.0,
+    "duration_max_s": 85920.0,
     "annotations": "Manually reviewed beat annotations",
     "file_format": "WFDB",
     "version": "1.0.0",
@@ -117,7 +149,10 @@
     "access_conditions": "Open access. Anyone can access the files, as long as they conform to the terms of the specified license.",
     "lightwave_database_id": "ltdb/1.0.0",
     "last_verified": "2026-10-29",
-    "description": "Seven long-term, two-channel ECG recordings of roughly 14–22 hours each. The recordings include manually reviewed beat annotations and can be used for long-term arrhythmia analysis."
+    "description": "Seven long-term ECG recordings (six with two and one with three ECG signals, according to the record headers) of roughly 14–22 hours each. The recordings include manually reviewed beat annotations and can be used for long-term arrhythmia analysis.",
+    "annotation_types": [
+      "beat"
+    ]
   },
   {
     "id": 6,
@@ -128,8 +163,11 @@
     "subject_count": 18,
     "frequency": 128,
     "leads": 2,
+    "signal_channels": 2,
     "category": "Normal sinus rhythm",
     "duration": null,
+    "duration_min_s": 83280.0,
+    "duration_max_s": 93440.0,
     "annotations": "Beat annotations",
     "file_format": "WFDB",
     "version": "1.0.0",
@@ -141,7 +179,10 @@
     "access_conditions": "Open access. Anyone can access the files, as long as they conform to the terms of the specified license.",
     "lightwave_database_id": "nsrdb/1.0.0",
     "last_verified": "2026-10-29",
-    "description": "18 long-term ECG recordings of subjects who were found to have no significant arrhythmias. The collection is suitable for research on normal sinus rhythm and long-term ECG characteristics."
+    "description": "18 long-term ECG recordings of subjects who were found to have no significant arrhythmias. The collection is suitable for research on normal sinus rhythm and long-term ECG characteristics.",
+    "annotation_types": [
+      "beat"
+    ]
   },
   {
     "id": 7,
@@ -152,8 +193,11 @@
     "subject_count": null,
     "frequency": 360,
     "leads": 2,
+    "signal_channels": 2,
     "category": "ECG signal quality",
     "duration": "30 minutes per ECG recording; three additional 30-minute noise recordings",
+    "duration_min_s": 1805.6,
+    "duration_max_s": 1805.6,
     "annotations": "Reference beat annotations for ECG records",
     "file_format": "WFDB",
     "version": "1.0.0",
@@ -165,7 +209,10 @@
     "access_conditions": "Open access. Anyone can access the files, as long as they conform to the terms of the specified license.",
     "lightwave_database_id": "nstdb/1.0.0",
     "last_verified": "2026-10-29",
-    "description": "Contains 12 half-hour ECG recordings and three half-hour noise recordings. The noise examples model baseline wander, muscle artifact and electrode motion artifact, so the database can be used to test the noise robustness of ECG algorithms."
+    "description": "Contains 12 half-hour ECG recordings and three half-hour noise recordings. The noise examples model baseline wander, muscle artifact and electrode motion artifact, so the database can be used to test the noise robustness of ECG algorithms.",
+    "annotation_types": [
+      "beat"
+    ]
   },
   {
     "id": 8,
@@ -176,8 +223,11 @@
     "subject_count": null,
     "frequency": 250,
     "leads": 2,
+    "signal_channels": 2,
     "category": "QT and waveform delineation",
     "duration": "15 minutes per excerpt",
+    "duration_min_s": 900.0,
+    "duration_max_s": 900.0,
     "annotations": "Cardiologist waveform-boundary annotations for representative beats",
     "file_format": "WFDB",
     "version": "1.0.0",
@@ -189,7 +239,10 @@
     "access_conditions": "Open access. Anyone can access the files, as long as they conform to the terms of the specified license.",
     "lightwave_database_id": "qtdb/1.0.0",
     "last_verified": "2026-10-29",
-    "description": "Contains 105 fifteen-minute, two-lead ECG excerpts. For selected beats, annotations mark the onset, peak and end of the P, QRS, T and, where present, U waves, making the database suitable for evaluating QT and waveform-boundary measurement algorithms."
+    "description": "Contains 105 fifteen-minute, two-lead ECG excerpts. For selected beats, annotations mark the onset, peak and end of the P, QRS, T and, where present, U waves, making the database suitable for evaluating QT and waveform-boundary measurement algorithms.",
+    "annotation_types": [
+      "waveform"
+    ]
   },
   {
     "id": 9,
@@ -200,8 +253,11 @@
     "subject_count": 290,
     "frequency": 1000,
     "leads": 15,
+    "signal_channels": 15,
     "category": "Clinical diagnostic ECG",
-    "duration": null,
+    "duration": "32–120 seconds per record (from the record headers)",
+    "duration_min_s": 32.0,
+    "duration_max_s": 120.0,
     "annotations": "Clinical summaries in most record headers",
     "file_format": "WFDB",
     "version": "1.0.0",
@@ -213,7 +269,10 @@
     "access_conditions": "Open access. Anyone can access the files, as long as they conform to the terms of the specified license.",
     "lightwave_database_id": "ptbdb/1.0.0",
     "last_verified": "2026-10-29",
-    "description": "High-resolution clinical ECG database with recordings of healthy volunteers and patients with various heart diseases. The PhysioNet records can be used for clinical diagnostic research and ECG algorithm evaluation; record and patient counts must be treated separately."
+    "description": "High-resolution clinical ECG database with recordings of healthy volunteers and patients with various heart diseases. The PhysioNet records can be used for clinical diagnostic research and ECG algorithm evaluation; record and patient counts must be treated separately.",
+    "annotation_types": [
+      "diagnostic"
+    ]
   },
   {
     "id": 10,
@@ -224,8 +283,11 @@
     "subject_count": 32,
     "frequency": 257,
     "leads": 12,
+    "signal_channels": 12,
     "category": "Arrhythmia",
     "duration": "30 minutes per recording",
+    "duration_min_s": 1800.0,
+    "duration_max_s": 1800.0,
     "annotations": "Beat annotations",
     "file_format": "WFDB",
     "version": "1.0.0",
@@ -237,7 +299,10 @@
     "access_conditions": "Open access. Anyone can access the files, as long as they conform to the terms of the specified license.",
     "lightwave_database_id": "incartdb/1.0.0",
     "last_verified": "2026-10-29",
-    "description": "75 thirty-minute, 12-lead ECG recordings extracted from 32 Holter recordings, sampled at 257 Hz. The annotation files contain more than 175,000 beat labels; the annotations were produced by an automatic algorithm and then corrected manually."
+    "description": "75 thirty-minute, 12-lead ECG recordings extracted from 32 Holter recordings, sampled at 257 Hz. The annotation files contain more than 175,000 beat labels; the annotations were produced by an automatic algorithm and then corrected manually.",
+    "annotation_types": [
+      "beat"
+    ]
   },
   {
     "id": 11,
@@ -248,8 +313,11 @@
     "subject_count": 80,
     "frequency": 250,
     "leads": 2,
+    "signal_channels": 2,
     "category": "ST-T changes",
     "duration": "21–24 hours per recording",
+    "duration_min_s": 60800.0,
+    "duration_max_s": 172200.0,
     "annotations": "ST episodes, signal quality, beat-by-beat QRS annotations and ST-level measurements",
     "file_format": "WFDB",
     "version": "1.0.0",
@@ -261,7 +329,13 @@
     "access_conditions": "Open access. Anyone can access the files, as long as they conform to the terms of the specified license.",
     "lightwave_database_id": "ltstdb/1.0.0",
     "last_verified": "2026-10-29",
-    "description": "Contains 86 long-term ambulatory ECG records of 21–24 hours each, with two or three ECG signals per record. Annotations for ST episodes, rhythm changes and signal quality, QRS labels, ST level measurements and clinical notes are available."
+    "description": "Contains 86 long-term ambulatory ECG records of 21–24 hours each, with two or three ECG signals per record. Annotations for ST episodes, rhythm changes and signal quality, QRS labels, ST level measurements and clinical notes are available.",
+    "annotation_types": [
+      "beat",
+      "rhythm",
+      "st",
+      "signal-quality"
+    ]
   },
   {
     "id": 12,
@@ -272,8 +346,11 @@
     "subject_count": null,
     "frequency": 128,
     "leads": 2,
+    "signal_channels": 2,
     "category": "Supraventricular arrhythmia",
     "duration": "Approximately 30 minutes per recording",
+    "duration_min_s": 1800.0,
+    "duration_max_s": 1800.0,
     "annotations": "Beat annotations",
     "file_format": "WFDB",
     "version": "1.0.0",
@@ -285,7 +362,10 @@
     "access_conditions": "Open access. Anyone can access the files, as long as they conform to the terms of the specified license.",
     "lightwave_database_id": "svdb/1.0.0",
     "last_verified": "2026-10-29",
-    "description": "78 half-hour ECG recordings that supplement the supraventricular arrhythmia examples of the MIT-BIH Arrhythmia Database. Contains two-channel signals and beat annotations for arrhythmia analysis tasks."
+    "description": "78 half-hour ECG recordings that supplement the supraventricular arrhythmia examples of the MIT-BIH Arrhythmia Database. Contains two-channel signals and beat annotations for arrhythmia analysis tasks.",
+    "annotation_types": [
+      "beat"
+    ]
   },
   {
     "id": 13,
@@ -295,9 +375,12 @@
     "records_label": "ECG recordings",
     "subject_count": null,
     "frequency": 250,
-    "leads": 2,
+    "leads": 1,
+    "signal_channels": 1,
     "category": "Ventricular tachyarrhythmia",
     "duration": "8 minutes per recording",
+    "duration_min_s": 508.9,
+    "duration_max_s": 508.9,
     "annotations": "Approximate ventricular fibrillation onset annotations",
     "file_format": "WFDB",
     "version": "1.0.0",
@@ -309,7 +392,10 @@
     "access_conditions": "Open access. Anyone can access the files, as long as they conform to the terms of the specified license.",
     "lightwave_database_id": "cudb/1.0.0",
     "last_verified": "2026-10-29",
-    "description": "35 eight-minute ECG recordings of subjects who experienced episodes of sustained ventricular tachycardia, ventricular flutter or ventricular fibrillation. The reference annotations mark the approximate onset of ventricular fibrillation; they are not a complete, beat-by-beat labelling."
+    "description": "35 eight-minute, single-lead ECG recordings of subjects who experienced episodes of sustained ventricular tachycardia, ventricular flutter or ventricular fibrillation. The reference annotations mark the approximate onset of ventricular fibrillation; they are not a complete, beat-by-beat labelling.",
+    "annotation_types": [
+      "rhythm"
+    ]
   },
   {
     "id": 14,
@@ -320,8 +406,11 @@
     "subject_count": 23,
     "frequency": 250,
     "leads": 2,
+    "signal_channels": 2,
     "category": "Sudden cardiac death",
     "duration": "Variable long-term recordings",
+    "duration_min_s": 14160.0,
+    "duration_max_s": 90510.0,
     "annotations": "Unaudited beat annotations and incomplete audited annotations",
     "file_format": "WFDB",
     "version": "1.0.0",
@@ -333,7 +422,10 @@
     "access_conditions": "Open access. Anyone can access the files, as long as they conform to the terms of the specified license.",
     "lightwave_database_id": "sddb/1.0.0",
     "last_verified": "2026-10-29",
-    "description": "Contains long-term Holter ECG recordings of patients who experienced sudden cardiac death during the recording. The collection includes unaudited beat annotations and only partially audited annotation files, so label completeness is limited."
+    "description": "Contains long-term Holter ECG recordings of patients who experienced sudden cardiac death during the recording. The collection includes unaudited beat annotations and only partially audited annotation files, so label completeness is limited.",
+    "annotation_types": [
+      "beat"
+    ]
   },
   {
     "id": 15,
@@ -344,9 +436,12 @@
     "subject_count": null,
     "frequency": 250,
     "leads": 2,
+    "signal_channels": 2,
     "category": "Ventricular arrhythmia",
     "duration": "Approximately 30 minutes per recording",
-    "annotations": "Reference annotations",
+    "duration_min_s": 2100.0,
+    "duration_max_s": 2100.0,
+    "annotations": "Rhythm-change reference annotations (no beat labels)",
     "file_format": "WFDB",
     "version": "1.0.0",
     "doi": "10.13026/C22P44",
@@ -357,7 +452,10 @@
     "access_conditions": "Open access. Anyone can access the files, as long as they conform to the terms of the specified license.",
     "lightwave_database_id": "vfdb/1.0.0",
     "last_verified": "2026-10-29",
-    "description": "22 half-hour ECG recordings of subjects who experienced episodes of sustained ventricular tachycardia, ventricular flutter or ventricular fibrillation. The reference annotations mark rhythm changes, not individual beats."
+    "description": "22 half-hour ECG recordings of subjects who experienced episodes of sustained ventricular tachycardia, ventricular flutter or ventricular fibrillation. The reference annotations mark rhythm changes, not individual beats.",
+    "annotation_types": [
+      "rhythm"
+    ]
   },
   {
     "id": 16,
@@ -368,8 +466,11 @@
     "subject_count": 15,
     "frequency": 250,
     "leads": 2,
+    "signal_channels": 2,
     "category": "Congestive heart failure",
     "duration": "Approximately 20 hours per recording",
+    "duration_min_s": 71159.8,
+    "duration_max_s": 71995.4,
     "annotations": "Beat annotations",
     "file_format": "WFDB",
     "version": "1.0.0",
@@ -381,7 +482,10 @@
     "access_conditions": "Open access. Anyone can access the files, as long as they conform to the terms of the specified license.",
     "lightwave_database_id": "chfdb/1.0.0",
     "last_verified": "2026-10-29",
-    "description": "Contains long-term ECG recordings of 15 subjects with severe (NYHA class III–IV) congestive heart failure. The recordings are about 20 hours long and contain two ECG signals sampled at 250 Hz; the automatically generated annotations were not manually corrected."
+    "description": "Contains long-term ECG recordings of 15 subjects with severe (NYHA class III–IV) congestive heart failure. The recordings are about 20 hours long and contain two ECG signals sampled at 250 Hz; the automatically generated annotations were not manually corrected.",
+    "annotation_types": [
+      "beat"
+    ]
   },
   {
     "id": 17,
@@ -391,9 +495,12 @@
     "records_label": "ECG recordings",
     "subject_count": 40,
     "frequency": 250,
-    "leads": 2,
+    "leads": 1,
+    "signal_channels": 3,
     "category": "Normal sinus rhythm",
     "duration": "120 minutes per recording",
+    "duration_min_s": 6234.2,
+    "duration_max_s": 7318.4,
     "annotations": "Beat annotations",
     "file_format": "WFDB",
     "version": "1.0.0",
@@ -405,7 +512,10 @@
     "access_conditions": "Open access. Anyone can access the files, as long as they conform to the terms of the specified license.",
     "lightwave_database_id": "fantasia/1.0.0",
     "last_verified": "2026-10-29",
-    "description": "Contains resting physiological signals recorded in sinus rhythm from 40 young and elderly subjects. ECG and respiration signals are sampled at 250 Hz; every beat annotation was produced by an automated detector and then verified visually. A blood pressure signal is available for part of the recordings."
+    "description": "Contains resting physiological signals recorded in sinus rhythm from 40 young and elderly subjects. Each record has one ECG signal and a respiration signal, sampled at 250 Hz (the header of record f2y02 gives 333 Hz); every beat annotation was produced by an automated detector and then verified visually. A third, blood pressure signal is available for half of the recordings (20 of 40).",
+    "annotation_types": [
+      "beat"
+    ]
   },
   {
     "id": 18,
@@ -416,8 +526,11 @@
     "subject_count": null,
     "frequency": 128,
     "leads": 2,
+    "signal_channels": 2,
     "category": "Atrial fibrillation",
     "duration": "Long-term recordings; duration varies",
+    "duration_min_s": 22080.0,
+    "duration_max_s": 94860.0,
     "annotations": "Rhythm annotations",
     "file_format": "WFDB",
     "version": "1.0.0",
@@ -429,7 +542,10 @@
     "access_conditions": "Open access. Anyone can access the files, as long as they conform to the terms of the specified license.",
     "lightwave_database_id": "ltafdb/1.0.0",
     "last_verified": "2026-10-29",
-    "description": "Contains long-term ECG recordings for studying atrial fibrillation episodes. The collection includes rhythm annotations; the notes and version information on the official data page should be considered when processing the recordings and annotations."
+    "description": "Contains long-term ECG recordings for studying atrial fibrillation episodes. The collection includes rhythm annotations; the notes and version information on the official data page should be considered when processing the recordings and annotations.",
+    "annotation_types": [
+      "rhythm"
+    ]
   },
   {
     "id": 19,
@@ -440,8 +556,11 @@
     "subject_count": 200,
     "frequency": 500,
     "leads": 12,
+    "signal_channels": 12,
     "category": "ECG waveform delineation",
     "duration": "10 seconds per record",
+    "duration_min_s": 10.0,
+    "duration_max_s": 10.0,
     "annotations": "Manual delineation of P, QRS and T waves",
     "file_format": "WFDB",
     "version": "1.0.1",
@@ -453,7 +572,10 @@
     "access_conditions": "Open access. Anyone can access the files, as long as they conform to the terms of the specified license.",
     "lightwave_database_id": "ludb/1.0.1",
     "last_verified": "2026-10-29",
-    "description": "Contains 200 ten-second, 12-lead ECG records. Cardiologists manually annotated the boundaries and peaks of P and T waves and QRS complexes; each record also has a diagnosis."
+    "description": "Contains 200 ten-second, 12-lead ECG records. Cardiologists manually annotated the boundaries and peaks of P and T waves and QRS complexes; each record also has a diagnosis.",
+    "annotation_types": [
+      "waveform"
+    ]
   },
   {
     "id": 20,
@@ -464,8 +586,11 @@
     "subject_count": 45152,
     "frequency": 500,
     "leads": 12,
+    "signal_channels": 12,
     "category": "Clinical 12-lead ECG",
     "duration": "10 seconds per record",
+    "duration_min_s": 10.0,
+    "duration_max_s": 10.0,
     "annotations": "Rhythm labels",
     "file_format": "WFDB",
     "version": "1.0.0",
@@ -477,7 +602,10 @@
     "access_conditions": "Open access. Anyone can access the files, as long as they conform to the terms of the specified license.",
     "lightwave_database_id": "ecg-arrhythmia/1.0.0",
     "last_verified": "2026-10-29",
-    "description": "Contains 12-lead ECG recordings of 45,152 patients sampled at 500 Hz. The recordings represent several common heart rhythms and other cardiovascular conditions, with labels provided by experts."
+    "description": "Contains 12-lead ECG recordings of 45,152 patients sampled at 500 Hz. The recordings represent several common heart rhythms and other cardiovascular conditions, with labels provided by experts.",
+    "annotation_types": [
+      "rhythm"
+    ]
   },
   {
     "id": 21,
@@ -488,8 +616,11 @@
     "subject_count": null,
     "frequency": 300,
     "leads": 1,
+    "signal_channels": 1,
     "category": "Atrial fibrillation",
     "duration": "9–60 seconds per recording",
+    "duration_min_s": 9.0,
+    "duration_max_s": 61.0,
     "annotations": "Normal rhythm, AF, other rhythm and noisy labels",
     "file_format": "WFDB",
     "version": "1.0.0",
@@ -501,6 +632,10 @@
     "access_conditions": "Open access. Anyone can access the files, as long as they conform to the terms of the specified license.",
     "lightwave_database_id": null,
     "last_verified": "2026-10-29",
-    "description": "The public training set consists of 8,528 single-lead ECG recordings lasting from 9 seconds to just over 60 seconds, sampled at 300 Hz. The labels distinguish four classes: normal rhythm, atrial fibrillation, other rhythm and too noisy to classify. The original hidden test set of the challenge is separate and not public."
+    "description": "The public training set consists of 8,528 single-lead ECG recordings lasting from 9 seconds to just over 60 seconds, sampled at 300 Hz. The labels distinguish four classes: normal rhythm, atrial fibrillation, other rhythm and too noisy to classify. The original hidden test set of the challenge is separate and not public.",
+    "annotation_types": [
+      "rhythm",
+      "signal-quality"
+    ]
   }
 ]

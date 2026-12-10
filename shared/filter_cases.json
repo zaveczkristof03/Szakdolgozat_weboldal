@@ -1,0 +1,136 @@
+{
+ "description": "Közös szűrési tesztesetek: a frontend domain-tesztjei (frontend/tests/research.test.ts) és a szerver API-tesztjei (backend/tests/test_filter_consistency.py) is lefuttatják. Az elvárt lista az adatbázisok rövid neve.",
+ "cases": [
+  {
+   "name": "szabad szöveg: ptb",
+   "filters": {
+    "search": "ptb"
+   },
+   "expected": [
+    "PTB-XL",
+    "PTBDB"
+   ]
+  },
+  {
+   "name": "szabad szöveg kis- és nagybetűtől függetlenül: Atrial",
+   "filters": {
+    "search": "ATRIAL fib"
+   },
+   "expected": [
+    "AFDB",
+    "CINC2017",
+    "LTAFDB"
+   ]
+  },
+  {
+   "name": "legalább 500 Hz (ismeretlen frekvencia nem felel meg)",
+   "filters": {
+    "minFrequency": 500
+   },
+   "expected": [
+    "CSN",
+    "LUDB",
+    "PTB-XL",
+    "PTBDB"
+   ]
+  },
+  {
+   "name": "12 EKG-elvezetés",
+   "filters": {
+    "leads": "12"
+   },
+   "expected": [
+    "CSN",
+    "INCARTDB",
+    "LUDB",
+    "PTB-XL"
+   ]
+  },
+  {
+   "name": "1 EKG-elvezetés (a Fantasia és a CUDB a javítás óta ide tartozik)",
+   "filters": {
+    "leads": "1"
+   },
+   "expected": [
+    "CINC2017",
+    "CUDB",
+    "FANTASIA"
+   ]
+  },
+  {
+   "name": "ritmusannotáció (strukturált típus)",
+   "filters": {
+    "annotation": "rhythm"
+   },
+   "expected": [
+    "AFDB",
+    "CINC2017",
+    "CSN",
+    "CUDB",
+    "EDB",
+    "LTAFDB",
+    "LTSTDB",
+    "MITDB",
+    "VFDB"
+   ]
+  },
+  {
+   "name": "hullámhatár-annotáció",
+   "filters": {
+    "annotation": "waveform"
+   },
+   "expected": [
+    "LUDB",
+    "QTDB"
+   ]
+  },
+  {
+   "name": "ÉS kapcsolat: szívütés-annotáció és legalább 360 Hz",
+   "filters": {
+    "annotation": "beat",
+    "minFrequency": 360
+   },
+   "expected": [
+    "MITDB",
+    "NSTDB"
+   ]
+  },
+  {
+   "name": "klinikai fókusz",
+   "filters": {
+    "category": "Atrial fibrillation"
+   },
+   "expected": [
+    "AFDB",
+    "CINC2017",
+    "LTAFDB"
+   ]
+  },
+  {
+   "name": "licenc és formátum együtt",
+   "filters": {
+    "license": "Creative Commons Attribution 4.0 International Public License",
+    "fileFormat": "WFDB"
+   },
+   "expected": [
+    "CSN",
+    "PTB-XL"
+   ]
+  },
+  {
+   "name": "a % jel szó szerint értendő, nem helyettesítő karakter",
+   "filters": {
+    "search": "%"
+   },
+   "expected": []
+  },
+  {
+   "name": "nincs találat",
+   "filters": {
+    "search": "ptb",
+    "leads": "1"
+   },
+   "expected": []
+  }
+ ]
+}

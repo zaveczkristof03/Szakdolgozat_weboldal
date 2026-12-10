@@ -38,8 +38,11 @@ const afdb: ECGDatabase = {
   subject_count: 23,
   frequency: 250,
   leads: 2,
+  signal_channels: 2,
   category: 'Atrial fibrillation',
   duration: '10 hours per recording',
+  duration_min_s: 33300,
+  duration_max_s: 36823,
   annotations: 'Rhythm annotations',
   file_format: 'WFDB',
   version: '1.0.0',
@@ -52,6 +55,7 @@ const afdb: ECGDatabase = {
   lightwave_database_id: 'afdb/1.0.0',
   last_verified: '2026-11-12',
   description: 'Long-term ECG recordings from subjects with atrial fibrillation.',
+  annotation_types: ['beat', 'rhythm'],
 }
 
 test('catalog search text includes identifiers and format, but not URLs', () => {
@@ -62,9 +66,24 @@ test('catalog search text includes identifiers and format, but not URLs', () => 
   assert.doesNotMatch(searchable, /https:/)
 })
 
-test('annotation matching ignores hyphens and never uses the clinical category', () => {
-  assert.ok(matchesAnnotation({ ...afdb, annotations: 'Expert-reviewed beat, rhythm and signal-quality annotations' }, 'signal-quality'))
-  assert.ok(!matchesAnnotation({ ...afdb, annotations: null }, 'rhythm'))
+test('annotation filter reads only the structured list, never the free text or the category', () => {
+  assert.ok(matchesAnnotation(afdb, 'rhythm'))
+  assert.ok(!matchesAnnotation({ ...afdb, annotation_types: [] }, 'rhythm'))
+  assert.ok(!matchesAnnotation({ ...afdb, category: 'Signal quality', annotation_types: ['beat'] }, 'signal-quality'))
+})
+
+test('annotation filter: a negated phrase in the description gives no false hit', () => {
+  // A régi, kulcsszavas szűrő ezt rögzített hibaként „rhythm” találatnak vette.
+  const negated = { ...afdb, annotations: 'Beat labels only, no rhythm annotations', annotation_types: ['beat' as const] }
+  assert.ok(!matchesAnnotation(negated, 'rhythm'))
+  assert.ok(matchesAnnotation(negated, 'beat'))
+})
+
+test('annotation filter: different wordings of the same type map to the same structured value', () => {
+  const wordings = ['QRS annotations', 'Beat labels', 'Reference beat annotations']
+  for (const annotations of wordings) {
+    assert.ok(matchesAnnotation({ ...afdb, annotations, annotation_types: ['beat'] }, 'beat'), annotations)
+  }
 })
 
 test('sorting keeps missing values last in both directions', () => {
@@ -80,8 +99,8 @@ test('catalog filter treats an unknown frequency as not meeting a minimum', () =
 
 test('metadata completeness includes the core numeric fields', () => {
   const profile = getCompleteness({ ...afdb, subject_count: null, frequency: null })
-  assert.equal(profile.total, 16)
-  assert.equal(profile.present, 14)
+  assert.equal(profile.total, 18)
+  assert.equal(profile.present, 16)
   assert.deepEqual(profile.missing.map((field) => field.label.hu), ['Személyszám', 'Mintavételezési frekvencia'])
 })
 
@@ -90,7 +109,9 @@ test('FAIR checks are counted, not scored, and react to real documentation gaps'
   assert.equal(complete.documented, complete.total)
   const partial = getFairProfile({ ...afdb, doi: 'not-a-doi', subject_count: null })
   assert.equal(partial.find((dimension) => dimension.key === 'F')?.documented, 2)
-  assert.equal(partial.find((dimension) => dimension.key === 'R')?.documented, 4)
+  assert.equal(partial.find((dimension) => dimension.key === 'R')?.documented, 7)
+  // A technikai jellemzők az R (R1) csoportban vannak, az I csak a formátumot nézi.
+  assert.equal(partial.find((dimension) => dimension.key === 'I')?.total, 1)
   assert.ok(partial.every((dimension) => !('percent' in dimension)))
 })
 
@@ -100,6 +121,17 @@ test('comparison marks key differences and can hide missing rows', () => {
   const frequency = rows.find((row) => row.label.hu === 'Mintavételezés')
   assert.ok(frequency?.different && frequency.key)
   assert.equal(evaluateComparison([afdb, other], { differencesOnly: false, showMissing: false }).some((row) => row.label.en === 'DOI'), false)
+})
+
+test('comparison: a missing value makes a row "not comparable", never "same" or "different" by itself', () => {
+  const unknown = { ...afdb, id: 2, frequency: null }
+  const frequency = evaluateComparison([afdb, unknown], { differencesOnly: false, showMissing: true }).find((row) => row.label.hu === 'Mintavételezés')!
+  assert.equal(frequency.status, 'incomparable')
+  assert.equal(frequency.different, false)
+  const three = evaluateComparison([afdb, unknown, { ...afdb, id: 3, frequency: 500 }], { differencesOnly: false, showMissing: true }).find((row) => row.label.hu === 'Mintavételezés')!
+  assert.equal(three.status, 'different')
+  const same = evaluateComparison([afdb, { ...afdb, id: 4 }], { differencesOnly: false, showMissing: true }).find((row) => row.label.hu === 'Mintavételezés')!
+  assert.equal(same.status, 'same')
 })
 
 test('comparison selection never exceeds the four-dataset limit', () => {
@@ -169,18 +201,25 @@ test('chooser: a dataset fits only when every requirement is met, with a reason 
 test('chooser: a missing value is "cannot be checked" and never counts as met', () => {
   const unknown = evaluateChoice({ ...afdb, frequency: null, leads: null }, { ...emptyChooserAnswers, minFrequency: 250, leads: 'two-plus' })
   assert.equal(unknown.fits, false)
+  assert.equal(unknown.verdict, 'unverifiable')
   assert.deepEqual(unknown.criteria.map((c) => c.status), ['unknown', 'unknown'])
+  // Ha bármelyik feltétel biztosan nem teljesül, az adatbázis „nem felel meg”, nem „nem ellenőrizhető”.
+  const mixed = evaluateChoice({ ...afdb, frequency: null }, { ...emptyChooserAnswers, minFrequency: 250, leads: 'twelve-plus' })
+  assert.equal(mixed.verdict, 'does-not-fit')
+  const unclassified = evaluateChoice({ ...afdb, annotation_types: [] }, { ...emptyChooserAnswers, annotation: 'rhythm' })
+  assert.equal(unclassified.verdict, 'unverifiable')
 })
 
 test('chooser: research area is read from the clinical focus only', () => {
   const ludb = { ...afdb, id: 3, category: 'ECG waveform delineation', annotations: 'Rhythm annotations' }
-  const { fits, others } = chooseDatasets([afdb, ludb], { ...emptyChooserAnswers, area: 'atrial-fibrillation' })
+  const { fits, unverifiable, others } = chooseDatasets([afdb, ludb], { ...emptyChooserAnswers, area: 'atrial-fibrillation' })
   assert.deepEqual(fits.map((r) => r.db.id), [1])
+  assert.deepEqual(unverifiable, [])
   assert.deepEqual(others.map((r) => r.db.id), [3])
 })
 
 import { layoutTrace } from '../src/domain/ecgTrace.ts'
-import { canonicalLead, mapLeads } from '../src/domain/leads.ts'
+import { canonicalLead, isModifiedLead, mapLeads } from '../src/domain/leads.ts'
 
 test('EKG-papír lépték: 25 mm/s, 10 mm/mV, és a hiányzó minta megszakítja a vonalat', () => {
   const trace = layoutTrace([0, 1, null, 0.5], 4)
@@ -209,6 +248,9 @@ test('Elvezetéstérkép: csak egyértelmű nevek kerülnek a térképre', () =>
   const map = mapLeads(['MLII', 'V5', 'ECG'])
   assert.deepEqual([...map.active].sort(), ['LL', 'RA', 'V5'])
   assert.deepEqual(map.unmapped, ['ECG'])
+  // A módosított (Holter / Mason–Likar) elvezetés csak névlegesen kerül a térképre, és ezt külön jelezzük.
+  assert.deepEqual(map.modified, ['MLII'])
+  assert.ok(isModifiedLead('MV2') && isModifiedLead('ML3') && !isModifiedLead('II') && !isModifiedLead('V5'))
 })
 
 // ---------- Áttekintés oldal (domain/overview.ts) a valódi katalógusadatokon ----------
@@ -276,4 +318,27 @@ test('Áttekintés → Katalógus: a csoport pontosan a saját adatbázisait sz�
   assert.deepEqual(missing.ids, [3])
   const shown = applyFilters(dbs, { ...noFilters, subset: { ids: buckets[0].ids, label: buckets[0].label } })
   assert.deepEqual(shown.map((db) => db.id), [1])
+})
+
+// ---------- Közös kliens–szerver szűrési esetek (shared/filter_cases.json) ----------
+// Ugyanezeket az eseteket a szerveroldali /datasets/search végpont is lefuttatja
+// (backend/tests/test_filter_consistency.py), így a két implementáció nem csúszhat el.
+type FilterCase = { name: string; filters: Partial<typeof noFilters>; expected: string[] }
+const filterCases: FilterCase[] = JSON.parse(readFileSync(new URL('../../shared/filter_cases.json', import.meta.url), 'utf8')).cases
+
+for (const filterCase of filterCases) {
+  test(`közös szűrési eset (kliens): ${filterCase.name}`, () => {
+    const result = applyFilters(catalog, { ...noFilters, ...filterCase.filters }).map((db) => db.short_name ?? db.name).sort()
+    assert.deepEqual(result, [...filterCase.expected].sort())
+  })
+}
+
+test('teljesítmény (NF5): 2100 rekord szűrése és rendezése 50 ms alatt marad', () => {
+  // A katalógus százszorosa; a mérés a CI gépén is ellenőrzi a nem funkcionális követelményt.
+  const big = Array.from({ length: 100 }, (_, copy) => catalog.map((db) => ({ ...db, id: db.id + copy * 1000 }))).flat()
+  const filters = { ...noFilters, search: 'ecg', minFrequency: 250, annotation: 'beat' as const }
+  const start = performance.now()
+  for (let i = 0; i < 10; i++) sortCatalog(applyFilters(big, filters), { key: 'records', direction: 'desc' })
+  const perRun = (performance.now() - start) / 10
+  assert.ok(perRun < 50, `${perRun.toFixed(1)} ms`)
 })
