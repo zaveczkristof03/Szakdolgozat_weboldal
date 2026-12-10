@@ -21,12 +21,12 @@ from pathlib import Path
 from typing import Any, Iterator
 
 from . import config
-from .fields import CATALOG_COLUMNS, CATALOG_TABLE, FIELD_NAMES, META_TABLE
+from .fields import ANNOTATION_TABLE, ANNOTATION_TYPES, CATALOG_CHECKS, CATALOG_COLUMNS, CATALOG_TABLE, FIELD_NAMES, META_TABLE
 
 # A tesztek ezt átállítják egy ideiglenes fájlra.
 DB_PATH: Path = config.database_path()
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 def quote_identifier(identifier: str) -> str:
@@ -34,6 +34,7 @@ def quote_identifier(identifier: str) -> str:
 
 
 TABLE = quote_identifier(CATALOG_TABLE)
+ANNOTATIONS = quote_identifier(ANNOTATION_TABLE)
 
 
 @contextmanager
@@ -49,9 +50,20 @@ def connect(path: Path | None = None) -> Iterator[sqlite3.Connection]:
 
 def _catalog_table_sql(table_name: str) -> str:
     columns = ",\n    ".join(f"{quote_identifier(name)} {kind}" for name, kind in CATALOG_COLUMNS)
+    checks = ",\n    ".join(f"CHECK ({rule})" for rule in CATALOG_CHECKS)
     return (
         f"CREATE TABLE IF NOT EXISTS {quote_identifier(table_name)} (\n"
-        f"    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    {columns}\n)"
+        f"    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    {columns},\n    {checks}\n)"
+    )
+
+
+def _annotation_table_sql() -> str:
+    allowed = ", ".join(f"'{value}'" for value in ANNOTATION_TYPES)
+    return (
+        f"CREATE TABLE IF NOT EXISTS {ANNOTATIONS} (\n"
+        f"    dataset_id INTEGER NOT NULL REFERENCES {TABLE}(id) ON DELETE CASCADE,\n"
+        f"    annotation_type TEXT NOT NULL CHECK (annotation_type IN ({allowed})),\n"
+        f"    PRIMARY KEY (dataset_id, annotation_type)\n)"
     )
 
 
@@ -99,16 +111,44 @@ def _migrate_to_v2(connection: sqlite3.Connection, path: Path) -> None:
         return
 
     backup_database(path, "schema-v2")
+    _rebuild_catalog_table(connection, "v2")
+
+
+def _rebuild_catalog_table(connection: sqlite3.Connection, label: str) -> None:
+    """Új szerkezetű tábla létrehozása, az adatok átmásolása, a régi tábla cseréje – egy tranzakcióban."""
+    columns = _existing_columns(connection)
     present = [name for name in FIELD_NAMES if name in columns]
     column_list = ", ".join(["id", *present])
+    new_table = quote_identifier(f"{CATALOG_TABLE}_{label}")
+    connection.execute("PRAGMA foreign_keys = OFF")
     connection.execute("BEGIN")
-    connection.execute(_catalog_table_sql(f"{CATALOG_TABLE}_v2"))
-    connection.execute(
-        f"INSERT INTO {quote_identifier(CATALOG_TABLE + '_v2')} ({column_list}) SELECT {column_list} FROM {TABLE}"
-    )
+    connection.execute(_catalog_table_sql(f"{CATALOG_TABLE}_{label}"))
+    connection.execute(f"INSERT INTO {new_table} ({column_list}) SELECT {column_list} FROM {TABLE}")
     connection.execute(f"DROP TABLE {TABLE}")
-    connection.execute(f"ALTER TABLE {quote_identifier(CATALOG_TABLE + '_v2')} RENAME TO {TABLE}")
+    connection.execute(f"ALTER TABLE {new_table} RENAME TO {TABLE}")
     connection.commit()
+    connection.execute("PRAGMA foreign_keys = ON")
+
+
+def _migrate_to_v3(connection: sqlite3.Connection, path: Path) -> None:
+    """3. migráció: adatbázisszintű integritási megszorítások (CHECK) a katalógustáblán.
+
+    Az SQLite meglévő táblához nem tud CHECK-et adni, ezért a táblát újraépítjük.
+    Ha a régi adat megsértene egy szabályt, a másolás hibával leáll, a tranzakció
+    visszagörgetődik, és a régi tábla érintetlen marad (előtte mentés is készül).
+    """
+    table_sql = connection.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?", (CATALOG_TABLE,)
+    ).fetchone()["sql"]
+    if "CHECK" in table_sql:
+        return
+    backup_database(path, "schema-v3")
+    try:
+        _rebuild_catalog_table(connection, "v3")
+    except sqlite3.IntegrityError:
+        connection.rollback()
+        connection.execute("PRAGMA foreign_keys = ON")
+        raise
 
 
 def initialize_database(path: Path | None = None) -> None:
@@ -129,15 +169,31 @@ def initialize_database(path: Path | None = None) -> None:
 
         if _schema_version(connection) < 2:
             _migrate_to_v2(connection, path)
+        if _schema_version(connection) < 3:
+            _migrate_to_v3(connection, path)
+        connection.execute(_annotation_table_sql())
         _set_schema_version(connection, SCHEMA_VERSION)
         connection.execute(
             f"CREATE INDEX IF NOT EXISTS idx_{CATALOG_TABLE}_name ON {TABLE} (name COLLATE NOCASE)"
         )
+        connection.execute(
+            f"CREATE UNIQUE INDEX IF NOT EXISTS idx_{CATALOG_TABLE}_source ON {TABLE} (source_database_id)"
+        )
         connection.commit()
 
 
-def row_to_dict(row: sqlite3.Row) -> dict[str, Any]:
-    return {"id": row["id"], **{name: row[name] for name in FIELD_NAMES}}
+def annotation_types_by_dataset(connection: sqlite3.Connection) -> dict[int, list[str]]:
+    """Adatbázis-azonosító → annotációtípusok (a szótár sorrendjében)."""
+    order = {value: index for index, value in enumerate(ANNOTATION_TYPES)}
+    result: dict[int, list[str]] = {}
+    for row in connection.execute(f"SELECT dataset_id, annotation_type FROM {ANNOTATIONS}"):
+        result.setdefault(row["dataset_id"], []).append(row["annotation_type"])
+    return {key: sorted(values, key=order.__getitem__) for key, values in result.items()}
+
+
+def row_to_dict(row: sqlite3.Row, annotation_types: dict[int, list[str]] | None = None) -> dict[str, Any]:
+    types = (annotation_types or {}).get(row["id"], [])
+    return {"id": row["id"], **{name: row[name] for name in FIELD_NAMES}, "annotation_types": types}
 
 
 def fetch_dataset(connection: sqlite3.Connection, dataset_id: int) -> sqlite3.Row | None:

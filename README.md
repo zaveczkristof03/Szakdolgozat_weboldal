@@ -66,7 +66,17 @@ Schema changes are numbered migrations in `backend/app/db.py`, each preceded by 
 - `GET /datasets/search`: server-side search, filters, sorting and pagination
 - `GET /datasets/{id}`: one record
 
-`records`, `frequency`, `leads` and `subject_count` may be `null` (not recorded).
+`records`, `frequency`, `leads`, `signal_channels`, `subject_count` and the recording length may be `null` (not recorded).
+`leads` counts ECG leads only; `signal_channels` counts every signal in the WFDB header (e.g. respiration, blood pressure).
+`annotation_types` is a structured list (`beat`, `rhythm`, `st`, `waveform`, `diagnostic`, `signal-quality`) stored in its own table;
+`/datasets/search?annotation_type=rhythm` filters on it. All filters are combined with AND; a filter on a missing (`null`) value never matches.
+
+## Header audit
+
+`backend/scripts/audit_headers.py` reads the WFDB headers of every catalogued PhysioNet database (up to 600 records per database)
+and writes `backend/data/header_audit.json`. `backend/tests/test_header_audit.py` checks the catalog against that file
+(sampling frequency, ECG lead and channel counts, recording length, record counts). The audit needs internet access, so it runs
+on GitHub Actions (`.github/workflows/header-audit.yml`, manual or on change of the script) and its result is committed by hand.
 
 ## Checks
 

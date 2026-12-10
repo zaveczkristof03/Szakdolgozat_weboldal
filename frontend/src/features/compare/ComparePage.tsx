@@ -48,8 +48,8 @@ export default function ComparePage({ databases, compareIds, onToggle, onReset }
   const showSamples = loaded.some(Boolean) && scale !== null
 
   const exportComparison = () => {
-    const csv: unknown[][] = [['metadata_group', 'metadata_field', 'key_difference', ...selected.map((db) => db.name)]]
-    for (const row of rows) csv.push([t(row.group), t(row.label), row.key && row.different ? 'yes' : 'no', ...row.values.map((value) => value ?? t(NOT_RECORDED))])
+    const csv: unknown[][] = [['metadata_group', 'metadata_field', 'status', 'key_difference', ...selected.map((db) => db.name)]]
+    for (const row of rows) csv.push([t(row.group), t(row.label), row.status, row.key && row.different ? 'yes' : 'no', ...row.values.map((value) => value ?? t(NOT_RECORDED))])
     downloadCsv(datedFilename('ecg-dataset-comparison'), csv)
   }
 
@@ -121,6 +121,7 @@ export default function ComparePage({ databases, compareIds, onToggle, onReset }
               {rows.map((row, index) => {
                 const startsGroup = index === 0 || rows[index - 1].group.en !== row.group.en
                 const isKey = row.key && row.different && selected.length > 1
+                const isIncomparable = row.status === 'incomparable' && selected.length > 1
                 return (
                   <Fragment key={`${row.group.en}-${row.label.en}`}>
                     {startsGroup && <tr className="group-row"><th colSpan={selected.length + 1} scope="colgroup">{t(row.group)}</th></tr>}
@@ -128,6 +129,7 @@ export default function ComparePage({ databases, compareIds, onToggle, onReset }
                       <th scope="row">
                         {t(row.label)}
                         {isKey && <span className="key-mark" title={t(s.compare.differsHint)}> ({t(s.compare.differs)})</span>}
+                        {isIncomparable && <span className="incomparable-mark" title={t(s.compare.incomparableHint)}> ({t(s.compare.incomparable)})</span>}
                       </th>
                       {row.values.map((value, valueIndex) => (
                         <td key={selected[valueIndex].id}>

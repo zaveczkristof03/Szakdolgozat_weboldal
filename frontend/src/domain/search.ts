@@ -38,7 +38,14 @@ export const emptyCatalogFilters: CatalogFilters = {
 export const LICENSE_NOT_RECORDED = 'not-recorded'
 export const licenseName = (db: ECGDatabase): string => db.license || LICENSE_NOT_RECORDED
 
-/** A szabad szöveges keresés ezekben a mezőkben keres. */
+/**
+ * A szabad szöveges keresés ezekben a mezőkben keres (részszöveg, kis- és nagybetű
+ * nem számít). Ugyanez a lista van a szerveren is (backend/app/fields.py,
+ * SEARCH_FIELDS); a közös tesztesetek (shared/filter_cases.json) ellenőrzik, hogy
+ * a kliens- és a szerveroldali szűrés ugyanazt az eredményt adja.
+ *
+ * A szűrők ÉS kapcsolatban állnak; a hiányzó érték egyetlen szűrőnek sem felel meg.
+ */
 export function datasetSearchText(db: ECGDatabase): string {
   return [
     db.name, db.short_name, db.category, db.description, db.annotations, db.records_label,

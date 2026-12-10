@@ -9,7 +9,7 @@
  * kattintásra (vagy Enterre) a Katalógus pontosan ezekre az adatbázisokra szűrve nyílik meg.
  */
 import { useMemo, useState } from 'react'
-import { byCategory, byCompleteness, byFairCheck, byFrequency, byLeads, byRecordBand, catalogTotals, type Bucket } from '../../domain/overview.ts'
+import { byAnnotationType, byCategory, byCompleteness, byFairCheck, byFrequency, byLeads, byRecordBand, catalogTotals, type Bucket } from '../../domain/overview.ts'
 import { formatNumber } from '../../domain/format.ts'
 import type { CatalogSubset } from '../../domain/search.ts'
 import type { ECGDatabase } from '../../domain/types.ts'
@@ -69,6 +69,7 @@ export default function StatsPage({ databases, onShowInCatalog }: { databases: E
   const charts = useMemo(() => ({
     frequency: byFrequency(databases),
     leads: byLeads(databases),
+    annotationTypes: byAnnotationType(databases),
     records: byRecordBand(databases),
     category: byCategory(databases),
     completeness: byCompleteness(databases),
@@ -84,7 +85,7 @@ export default function StatsPage({ databases, onShowInCatalog }: { databases: E
 
       <dl className="stat-tiles">
         <div><dt>{t(s.stats.totalDatasets)}</dt><dd>{formatNumber(totals.datasets, lang)}</dd></div>
-        <div><dt>{t(s.stats.totalRecords)}</dt><dd>{formatNumber(totals.records, lang)}</dd></div>
+        <div><dt>{t(s.stats.totalRecords)}</dt><dd>{formatNumber(totals.records, lang)}<span className="stat-note">{t(s.stats.recordsNote)}</span></dd></div>
         <div>
           <dt>{t(s.stats.totalSubjects)}</dt>
           <dd>
@@ -97,6 +98,7 @@ export default function StatsPage({ databases, onShowInCatalog }: { databases: E
       <div className="chart-grid">
         <BarChart id="chart-frequency" title={s.stats.frequency} buckets={charts.frequency} total={n} onPick={onShowInCatalog} />
         <BarChart id="chart-leads" title={s.stats.leads} note={s.stats.leadsNote} buckets={charts.leads} total={n} onPick={onShowInCatalog} />
+        <BarChart id="chart-annotation-types" title={s.stats.annotationTypes} note={s.stats.annotationTypesNote} buckets={charts.annotationTypes} total={n} onPick={onShowInCatalog} />
         <BarChart id="chart-records" title={s.stats.records} buckets={charts.records} total={n} onPick={onShowInCatalog} />
         <BarChart id="chart-category" title={s.stats.category} note={s.stats.categoryNote} buckets={charts.category} total={n} onPick={onShowInCatalog} />
         <BarChart id="chart-completeness" title={s.stats.completeness} buckets={charts.completeness} total={n} onPick={onShowInCatalog} />

@@ -65,7 +65,7 @@ export default function ChooserPage({ databases, onOpen, onCompareAll }: Props) 
   const { t } = useLang()
   const [answers, setAnswers] = useState<ChooserAnswers>(emptyChooserAnswers)
   const set = <K extends keyof ChooserAnswers>(key: K, value: ChooserAnswers[K]) => setAnswers((current) => ({ ...current, [key]: value }))
-  const { fits, others } = useMemo(() => chooseDatasets(databases, answers), [databases, answers])
+  const { fits, unverifiable, others } = useMemo(() => chooseDatasets(databases, answers), [databases, answers])
   const any = t(s.filters.any)
 
   return (
@@ -115,6 +115,12 @@ export default function ChooserPage({ databases, onOpen, onCompareAll }: Props) 
               <p className="empty-block">{t(s.chooser.noFit)}</p>
             )}
 
+            {unverifiable.length > 0 && (
+              <details className="others" open>
+                <summary>{t(s.chooser.unverifiable(unverifiable.length))}</summary>
+                <ul className="choice-list">{unverifiable.map((result) => <ResultItem key={result.db.id} result={result} onOpen={onOpen} />)}</ul>
+              </details>
+            )}
             {others.length > 0 && (
               <details className="others">
                 <summary>{t(s.chooser.others(others.length))}</summary>

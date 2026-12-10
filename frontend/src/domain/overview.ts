@@ -10,7 +10,8 @@ import type { Text } from '../i18n/lang.ts'
 import { getCompleteness } from './completeness.ts'
 import { fairDefinitions } from './fair.ts'
 import { NOT_RECORDED } from './format.ts'
-import type { ECGDatabase } from './types.ts'
+import { annotationRules } from './matching.ts'
+import { ANNOTATION_TYPES, type ECGDatabase } from './types.ts'
 
 /** Egy csoport: címke, darabszám, és a hozzá tartozó adatbázisok (név és azonosító). */
 export type Bucket = { key: string; label: Text; count: number; names: string[]; ids: number[] }
@@ -39,9 +40,20 @@ const plain = (value: string): Text => ({ hu: value, en: value })
 export const byFrequency = (databases: ECGDatabase[]): Bucket[] =>
   group(databases, (db) => db.frequency, (hz) => plain(`${Number(hz).toLocaleString('hu-HU')} Hz`), 'key')
 
-/** Megoszlás elvezetésszám (jelcsatorna-szám) szerint (növekvő). */
+/** Megoszlás az EKG-elvezetések száma szerint (növekvő). A jelcsatornák számát NEM ez mutatja. */
 export const byLeads = (databases: ECGDatabase[]): Bucket[] =>
   group(databases, (db) => db.leads, (n) => plain(String(n)), 'key')
+
+/** Annotációtípusonként: hány adatbázisnál van ilyen (többértékű, így az összeg nagyobb lehet). */
+export function byAnnotationType(databases: ECGDatabase[]): Bucket[] {
+  const buckets: Bucket[] = ANNOTATION_TYPES.map((type) => {
+    const dbs = databases.filter((db) => db.annotation_types.includes(type))
+    return { key: type, label: annotationRules[type].label, count: dbs.length, names: dbs.map(shortName), ids: dbs.map((db) => db.id) }
+  })
+  const missing = databases.filter((db) => db.annotation_types.length === 0)
+  if (missing.length > 0) buckets.push({ key: 'missing', label: NOT_RECORDED, count: missing.length, names: missing.map(shortName), ids: missing.map((db) => db.id) })
+  return buckets
+}
 
 /** Megoszlás klinikai fókusz szerint (a leggyakoribb elöl). Az érték a PhysioNet angol szövege. */
 export const byCategory = (databases: ECGDatabase[]): Bucket[] =>

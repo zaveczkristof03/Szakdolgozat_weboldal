@@ -4,9 +4,16 @@
  *
  * NEM tanúsítvány és nem pontszám. Minden elvhez néhány konkrét, ellenőrizhető
  * kérdés tartozik („van-e DOI?”), és csak annyit mondunk: x / y teljesül.
- * Az előző változat olyan ellenőrzéseket is tartalmazott, amelyek mindig igazak
- * voltak (pl. „van neve”), ezért minden adatbázis 100%-ot kapott. Ezeket
- * kivettük; így a nézet valóban megmutatja a dokumentációs hiányokat.
+ * Az előző változat olyan ellenőrzéseket is tartalmazott, amelyek a katalógus
+ * kötelező mezőiből adódóan definíció szerint mindig igazak (pl. „van neve”) –
+ * ezek nem az adatbázisokról, hanem a katalógus sémájáról mondanak valamit, ezért
+ * kikerültek. Egy egyébként releváns ellenőrzés attól még bent marad, hogy a
+ * jelenlegi 21 adatbázis mindegyike teljesíti (pl. a forráslink).
+ *
+ * A technikai jellemzők (frekvencia, elvezetésszám) megléte NEM igazolja az
+ * interoperabilitást, ezért ezek a Reusable (R1: pontos, releváns attribútumok)
+ * csoportban vannak. Az I csoport csak a dokumentált, közösen használt
+ * adatformátumot nézi; formális szókészletet (pl. DCAT) az alkalmazás nem használ.
  */
 import type { Text } from '../i18n/lang.ts'
 import type { ECGDatabase } from './types.ts'
@@ -38,21 +45,21 @@ export const fairDefinitions: Array<{ key: FairKey; name: Text; description: Tex
     ],
   },
   {
-    key: 'I', name: { hu: 'Interoperable (együttműködő)', en: 'Interoperable' }, description: { hu: 'Le vannak-e írva a technikai jellemzők és az adatformátum?', en: 'Are technical characteristics and data representation described?' },
+    key: 'I', name: { hu: 'Interoperable (interoperábilis)', en: 'Interoperable' }, description: { hu: 'Dokumentált, közösen használt formátumban érhetők-e el az adatok? (A metaadatok formális szókészletét az alkalmazás nem vizsgálja.)', en: 'Is the data available in a documented, shared format? (A formal metadata vocabulary is not checked.)' },
     checks: [
       { label: { hu: 'Fájlformátum', en: 'File format' }, evidence: { hu: 'Adatformátum (pl. WFDB) rögzítve van.', en: 'A data format (e.g. WFDB) is recorded.' }, test: (db) => hasText(db.file_format) },
-      { label: { hu: 'Mintavételezési frekvencia', en: 'Sampling frequency' }, evidence: { hu: 'A mintavételezési frekvencia rögzítve van.', en: 'The sampling frequency is recorded.' }, test: (db) => db.frequency !== null },
-      { label: { hu: 'Elvezetésszám', en: 'Lead count' }, evidence: { hu: 'Az EKG-elvezetések száma rögzítve van.', en: 'The number of ECG leads is recorded.' }, test: (db) => db.leads !== null },
-      { label: { hu: 'Verzió', en: 'Dataset version' }, evidence: { hu: 'Verzióazonosító rögzítve van.', en: 'A version identifier is recorded.' }, test: (db) => hasText(db.version) },
     ],
   },
   {
     key: 'R', name: { hu: 'Reusable (újrafelhasználható)', en: 'Reusable' }, description: { hu: 'Van-e elég információ a felelős újrafelhasználás megítéléséhez?', en: 'Is enough context recorded to assess reuse responsibly?' },
     checks: [
       { label: { hu: 'Licenc', en: 'License' }, evidence: { hu: 'Licenc rögzítve van; ez nem jelent korlátlan felhasználást.', en: 'A license is recorded; this does not imply unrestricted use.' }, test: (db) => hasText(db.license) },
-      { label: { hu: 'Annotációleírás', en: 'Annotation description' }, evidence: { hu: 'Az annotációk típusa vagy címkéi le vannak írva.', en: 'Annotation types or labels are described.' }, test: (db) => hasText(db.annotations) },
+      { label: { hu: 'Verzió', en: 'Dataset version' }, evidence: { hu: 'Verzióazonosító rögzítve van (az eredet része).', en: 'A version identifier is recorded (part of provenance).' }, test: (db) => hasText(db.version) },
+      { label: { hu: 'Mintavételezési frekvencia', en: 'Sampling frequency' }, evidence: { hu: 'A mintavételezési frekvencia rögzítve van.', en: 'The sampling frequency is recorded.' }, test: (db) => db.frequency !== null },
+      { label: { hu: 'Elvezetésszám', en: 'Lead count' }, evidence: { hu: 'Az EKG-elvezetések száma rögzítve van.', en: 'The number of ECG leads is recorded.' }, test: (db) => db.leads !== null },
+      { label: { hu: 'Annotációtípus', en: 'Annotation types' }, evidence: { hu: 'Az annotációk típusa besorolva van.', en: 'Annotation types are classified.' }, test: (db) => db.annotation_types.length > 0 },
       { label: { hu: 'Eredetforrás', en: 'Provenance' }, evidence: { hu: 'Eredetforrás-link (provenance) rögzítve van.', en: 'A provenance URL is recorded.' }, test: (db) => isHttpUrl(db.provenance_url) },
-      { label: { hu: 'Felvételi körülmények', en: 'Recording context' }, evidence: { hu: 'A felvételi időtartam rögzítve van.', en: 'Recording duration is recorded.' }, test: (db) => hasText(db.duration) },
+      { label: { hu: 'Felvételi időtartam', en: 'Recording duration' }, evidence: { hu: 'A felvételek hossza rögzítve van.', en: 'Recording duration is recorded.' }, test: (db) => hasText(db.duration) },
       { label: { hu: 'Kohorszméret', en: 'Cohort size' }, evidence: { hu: 'A személyek száma rögzítve van (a rekordszámtól külön).', en: 'The number of subjects is recorded (separately from records).' }, test: (db) => db.subject_count !== null },
     ],
   },

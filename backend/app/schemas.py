@@ -5,7 +5,13 @@ Mit csinál? Mielőtt bármi az adatbázisba kerülne, itt ellenőrizzük:
 - a számok nem negatívak, a hiányzó szám ``null`` (nem 0!),
 - a DOI ``10.xxxx/...`` formátumú,
 - a ``last_verified`` valódi dátum (ÉÉÉÉ-HH-NN),
-- a linkek csak http(s) címek lehetnek (``javascript:`` stb. tiltva).
+- a linkek csak http(s) címek lehetnek (``javascript:`` stb. tiltva),
+- az EKG-elvezetések száma nem lehet több, mint a jelcsatornáké,
+- a felvételi hossz alsó határa nem nagyobb a felsőnél,
+- az annotációtípusok csak a rögzített szótár elemei lehetnek, ismétlés nélkül.
+Amit a séma NEM tud ellenőrizni: hogy egy formailag helyes érték (pl. 360 Hz)
+egyezik-e a forrással. Erre a fejléc-ellenőrzés (``scripts/audit_headers.py``)
+és a ``tests/test_header_audit.py`` szolgál.
 Ha valami nem stimmel, az API 422-es hibát ad, érthető üzenettel.
 """
 
@@ -13,10 +19,15 @@ from __future__ import annotations
 
 import re
 from datetime import date
+from typing import Literal
 
-from pydantic import AnyHttpUrl, BaseModel, Field, TypeAdapter, ValidationError, field_validator
+from pydantic import AnyHttpUrl, BaseModel, Field, TypeAdapter, ValidationError, field_validator, model_validator
+
+from .fields import ANNOTATION_TYPES
 
 URL_ADAPTER = TypeAdapter(AnyHttpUrl)
+AnnotationType = Literal["beat", "rhythm", "st", "waveform", "diagnostic", "signal-quality"]
+assert set(AnnotationType.__args__) == set(ANNOTATION_TYPES)  # a két lista nem csúszhat el
 DOI_PATTERN = re.compile(r"^10\.\d{4,9}/\S+$")
 
 OPTIONAL_TEXT_FIELDS = (
@@ -42,8 +53,11 @@ class DatasetInput(BaseModel):
     subject_count: int | None = Field(default=None, ge=0)
     frequency: int | None = Field(default=None, gt=0)
     leads: int | None = Field(default=None, gt=0)
+    signal_channels: int | None = Field(default=None, gt=0)
     category: str = Field(min_length=1, max_length=150)
     duration: str | None = Field(default=None, max_length=300)
+    duration_min_s: float | None = Field(default=None, gt=0)
+    duration_max_s: float | None = Field(default=None, gt=0)
     annotations: str | None = Field(default=None, max_length=2000)
     file_format: str | None = Field(default=None, max_length=300)
     version: str | None = Field(default=None, max_length=100)
@@ -56,6 +70,7 @@ class DatasetInput(BaseModel):
     lightwave_database_id: str | None = Field(default=None, max_length=200)
     last_verified: str | None = Field(default=None, max_length=30)
     description: str = Field(default="", max_length=5000)
+    annotation_types: list[AnnotationType] = Field(default_factory=list)
 
     @field_validator("name", "category")
     @classmethod
@@ -108,6 +123,22 @@ class DatasetInput(BaseModel):
             return date.fromisoformat(value).isoformat()
         except ValueError as error:
             raise ValueError("Last verified must be a date in YYYY-MM-DD format.") from error
+
+
+    @field_validator("annotation_types")
+    @classmethod
+    def unique_annotation_types(cls, value: list[str]) -> list[str]:
+        if len(set(value)) != len(value):
+            raise ValueError("Annotation types must not repeat.")
+        return value
+
+    @model_validator(mode="after")
+    def consistent_counts(self) -> "DatasetInput":
+        if self.leads is not None and self.signal_channels is not None and self.leads > self.signal_channels:
+            raise ValueError("The number of ECG leads cannot exceed the number of signal channels.")
+        if self.duration_min_s is not None and self.duration_max_s is not None and self.duration_min_s > self.duration_max_s:
+            raise ValueError("Minimum recording duration cannot exceed the maximum.")
+        return self
 
 
 class DatasetRecord(DatasetInput):

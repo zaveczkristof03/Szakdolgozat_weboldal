@@ -100,6 +100,9 @@ export default function EcgSampleSection({ datasetId }: { datasetId: number }) {
           <p className="lead-names">{sample.signal_names.join(', ')}</p>
           <dl className="lead-list">
             <div><dt>{t(s.sample.mapped)}</dt><dd>{leads.mapped.length ? leads.mapped.join(', ') : t(s.sample.noneMapped)}</dd></div>
+            {leads.modified.length > 0 && (
+              <div><dt>{t(s.sample.modified)}</dt><dd>{leads.modified.join(', ')} <span className="fact-note">({t(s.sample.modifiedHint)})</span></dd></div>
+            )}
             {leads.unmapped.length > 0 && (
               <div><dt>{t(s.sample.unmapped)}</dt><dd>{leads.unmapped.join(', ')} <span className="fact-note">({t(s.sample.unmappedHint)})</span></dd></div>
             )}

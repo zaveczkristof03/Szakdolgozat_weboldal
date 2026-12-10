@@ -39,7 +39,7 @@ const copy = {
     limits: [
       'A katalógus a PhysioNet adatbázisainak egy válogatását tartalmazza, nem minden nyilvános EKG-adatbázist.',
       'A linkeknél csak azt ellenőrizzük, hogy érvényes webcímek-e; azt, hogy elérhetők-e, nem teszteljük automatikusan.',
-      'Az annotációszűrő a rögzített annotációleírásban keres kifejezéseket, így egy hiányosan leírt annotáció kimaradhat.',
+      'Az annotációszűrő a kézzel, a hivatalos leírólapok alapján rögzített annotációtípusokat (ütés, ritmus, ST, hullámhatár, diagnosztikai, jelminőség) használja; ha egy típus nincs rögzítve, az adatbázis nem jelenik meg a szűrt listában.',
       'A licenceket a PhysioNeten szereplő formában rögzítjük. Felhasználás előtt mindig olvasd el a licencet.',
     ],
   },
@@ -66,7 +66,7 @@ const copy = {
     limits: [
       'The catalog covers a selection of PhysioNet datasets, not every public ECG dataset.',
       'Links are checked to be well-formed web addresses. Whether they are still reachable is not tested automatically.',
-      'Annotation filters match terms in the recorded annotation description, so a dataset with poorly described annotations may be missed.',
+      'Annotation filters use structured annotation types (beat, rhythm, ST, waveform, diagnostic, signal quality) recorded by hand from the official dataset pages; a dataset whose type was not recorded does not appear in the filtered list.',
       'Licenses are recorded as stated on PhysioNet. Always read the license before reusing data.',
     ],
   },

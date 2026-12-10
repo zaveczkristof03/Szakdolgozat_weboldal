@@ -10,6 +10,8 @@
 import type { ReactNode } from 'react'
 import { getCompleteness } from '../../domain/completeness.ts'
 import { getFairProfile } from '../../domain/fair.ts'
+import { durationRange } from '../../domain/compare.ts'
+import { annotationRules } from '../../domain/matching.ts'
 import { doiUrl, lightwaveUrl, safeExternalUrl } from '../../domain/format.ts'
 import type { ECGDatabase } from '../../domain/types.ts'
 import Modal from '../../components/Modal.tsx'
@@ -55,7 +57,7 @@ function DatasetDetailBody({ database: db, inComparison, compareFull, onToggleCo
   const lightwave = lightwaveUrl(db.lightwave_database_id)
   const completeness = getCompleteness(db)
   const fair = getFairProfile(db)
-  const { t } = useLang()
+  const { t, lang } = useLang()
 
   return (
     <>
@@ -75,13 +77,16 @@ function DatasetDetailBody({ database: db, inComparison, compareFull, onToggleCo
       <FactList title={t(s.detail.size)} facts={[
         { label: t(s.detail.records), value: <><Value value={db.records} />{db.records_label && <span className="fact-note"> · {db.records_label}</span>}</> },
         { label: t(s.detail.subjects), value: <Value value={db.subject_count} /> },
+        { label: t(s.detail.length), value: <Value value={durationRange(db, lang)} /> },
         { label: t(s.detail.duration), value: <Value value={db.duration} /> },
       ]} />
 
       <FactList title={t(s.detail.signal)} facts={[
         { label: t(s.detail.samplingRate), value: <Value value={db.frequency} unit="Hz" /> },
         { label: t(s.detail.leads), value: <Value value={db.leads} /> },
+        { label: t(s.detail.channels), value: <><Value value={db.signal_channels} /><span className="fact-note"> · {t(s.detail.channelsNote)}</span></> },
         { label: t(s.detail.category), value: db.category },
+        { label: t(s.detail.annotationTypes), value: <Value value={db.annotation_types.length ? db.annotation_types.map((type) => t(annotationRules[type].label)).join(', ') : null} /> },
         { label: t(s.detail.annotations), value: <Value value={db.annotations} /> },
         { label: t(s.detail.fileFormat), value: <Value value={db.file_format} /> },
       ]} />

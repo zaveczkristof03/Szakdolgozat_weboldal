@@ -38,8 +38,12 @@ export const catalogCsvColumns: Array<{ key: keyof ECGDatabase; label: string }>
   { key: 'subject_count', label: 'subject_count' },
   { key: 'frequency', label: 'sampling_frequency_hz' },
   { key: 'leads', label: 'ecg_leads' },
+  { key: 'signal_channels', label: 'signal_channels' },
   { key: 'category', label: 'clinical_focus' },
   { key: 'duration', label: 'duration' },
+  { key: 'duration_min_s', label: 'duration_min_s' },
+  { key: 'duration_max_s', label: 'duration_max_s' },
+  { key: 'annotation_types', label: 'annotation_types' },
   { key: 'annotations', label: 'annotations' },
   { key: 'file_format', label: 'file_format' },
   { key: 'version', label: 'version' },
@@ -55,7 +59,10 @@ export const catalogCsvColumns: Array<{ key: keyof ECGDatabase; label: string }>
 ]
 
 export function catalogCsvRows(databases: ECGDatabase[]): unknown[][] {
-  return [catalogCsvColumns.map((column) => column.label), ...databases.map((db) => catalogCsvColumns.map((column) => db[column.key] ?? ''))]
+  return [catalogCsvColumns.map((column) => column.label), ...databases.map((db) => catalogCsvColumns.map((column) => {
+    const value = db[column.key]
+    return Array.isArray(value) ? value.join(';') : value ?? ''
+  }))]
 }
 
 export const datedFilename = (prefix: string) => `${prefix}-${new Date().toISOString().slice(0, 10)}.csv`

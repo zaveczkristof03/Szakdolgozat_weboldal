@@ -91,3 +91,57 @@ def test_negative_counts_are_rejected() -> None:
 def test_non_http_source_urls_are_rejected(malicious_url: str) -> None:
     with pytest.raises(ValidationError):
         DatasetInput.model_validate(full_payload(source_url=malicious_url))
+
+
+# ---------- Határérték- és konzisztencia-ellenőrzések (érvényes / érvénytelen / határeset) ----------
+
+@pytest.mark.parametrize(("field", "value", "valid"), [
+    ("frequency", 1, True), ("frequency", 0, False), ("frequency", -360, False),
+    ("records", 0, True), ("records", -1, False),
+    ("leads", 1, True), ("leads", 0, False),
+    ("signal_channels", 2, True), ("signal_channels", 0, False),
+    ("duration_min_s", 0.1, True), ("duration_min_s", 0, False),
+])
+def test_numeric_boundaries(field: str, value: float, valid: bool) -> None:
+    payload = full_payload(**{field: value})
+    if field == "duration_min_s":
+        payload["duration_max_s"] = 10
+    if field == "leads":
+        payload["signal_channels"] = 2
+    if valid:
+        DatasetInput.model_validate(payload)
+    else:
+        with pytest.raises(ValidationError):
+            DatasetInput.model_validate(payload)
+
+
+def test_leads_cannot_exceed_signal_channels() -> None:
+    DatasetInput.model_validate(full_payload(leads=2, signal_channels=2))
+    with pytest.raises(ValidationError, match="cannot exceed"):
+        DatasetInput.model_validate(full_payload(leads=3, signal_channels=2))
+
+
+def test_duration_range_must_be_ordered() -> None:
+    DatasetInput.model_validate(full_payload(duration_min_s=10, duration_max_s=10))
+    with pytest.raises(ValidationError, match="Minimum recording duration"):
+        DatasetInput.model_validate(full_payload(duration_min_s=61, duration_max_s=9))
+
+
+def test_annotation_types_come_from_a_fixed_vocabulary_without_repeats() -> None:
+    assert DatasetInput.model_validate(full_payload(annotation_types=["beat", "rhythm"])).annotation_types == ["beat", "rhythm"]
+    with pytest.raises(ValidationError):
+        DatasetInput.model_validate(full_payload(annotation_types=["rythm"]))
+    with pytest.raises(ValidationError, match="must not repeat"):
+        DatasetInput.model_validate(full_payload(annotation_types=["beat", "beat"]))
+
+
+def test_search_by_structured_annotation_type(catalog_client) -> None:
+    items = catalog_client.get("/datasets/search", params={"annotation_type": "waveform", "page_size": 100}).json()["items"]
+    assert items and all("waveform" in item["annotation_types"] for item in items)
+    assert catalog_client.get("/datasets/search", params={"annotation_type": "rythm"}).status_code == 422
+
+
+def test_search_text_is_not_a_wildcard(catalog_client) -> None:
+    """A % és _ karakter a keresésben szó szerint értendő (nem SQL LIKE helyettesítő)."""
+    assert catalog_client.get("/datasets/search", params={"q": "%"}).json()["total"] == 0
+    assert catalog_client.get("/datasets/search", params={"q": "_"}).json()["total"] == 0

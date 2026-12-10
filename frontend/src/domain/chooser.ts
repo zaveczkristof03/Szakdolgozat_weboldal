@@ -6,10 +6,14 @@
  * - Nincs pontszám és nincs rangsor: egy adatbázis vagy minden feltételnek megfelel, vagy nem.
  * - Ha egy szükséges érték nincs rögzítve, az „nem ellenőrizhető”, és NEM számít teljesítettnek.
  * - A kutatási terület CSAK a klinikai fókusz (category) mezőt nézi, az annotációtípus
- *   CSAK az annotáció mezőt – így az indoklás mindig egy konkrét mezőre mutat.
+ *   CSAK a strukturált annotációtípus-listát – így az indoklás mindig egy konkrét mezőre mutat.
+ * - Egy adatbázis akkor „megfelelő”, ha MINDEN megadott feltétel teljesül („met”).
+ *   Ha valamelyik „unmet”, nem megfelelő; ha nincs „unmet”, de van „unknown”, akkor
+ *   „nem ellenőrizhető” – ezek külön csoportban látszanak, nem keverednek a megfelelőkkel.
  */
 import type { Text } from '../i18n/lang.ts'
 import { annotationRules, matchesAnnotation, normalizeTerm, type AnnotationFocus } from './matching.ts'
+import { ANNOTATION_TYPES } from './types.ts'
 import { text } from './format.ts'
 import type { ECGDatabase } from './types.ts'
 
@@ -45,7 +49,8 @@ export const frequencyOptions = [250, 360, 500]
 
 export type CriterionStatus = 'met' | 'unmet' | 'unknown'
 export type CriterionResult = { label: Text; status: CriterionStatus; detail: Text }
-export type ChooserResult = { db: ECGDatabase; fits: boolean; criteria: CriterionResult[] }
+export type ChooserVerdict = 'fits' | 'unverifiable' | 'does-not-fit'
+export type ChooserResult = { db: ECGDatabase; fits: boolean; verdict: ChooserVerdict; criteria: CriterionResult[] }
 
 const q = (value: string) => `„${value}”`
 
@@ -85,24 +90,31 @@ export function evaluateChoice(db: ECGDatabase, answers: ChooserAnswers): Choose
   }
 
   if (answers.annotation !== 'any') {
-    const annotations = text(db.annotations)
     const label = annotationRules[answers.annotation].label
-    criteria.push(!annotations
-      ? { label: { hu: 'Annotáció', en: 'Annotations' }, status: 'unknown', detail: { hu: 'Az annotációk nincsenek leírva.', en: 'Annotations are not described.' } }
+    const recorded = ANNOTATION_TYPES.filter((type) => db.annotation_types.includes(type))
+    const listHu = recorded.map((type) => annotationRules[type].label.hu.toLocaleLowerCase('hu')).join(', ')
+    const listEn = recorded.map((type) => annotationRules[type].label.en.toLocaleLowerCase('en')).join(', ')
+    criteria.push(recorded.length === 0
+      ? { label: { hu: 'Annotáció', en: 'Annotations' }, status: 'unknown', detail: { hu: `Az annotációtípus nincs besorolva (leírás: ${q(text(db.annotations) || '–')}).`, en: `Annotation types are not classified (description: ${q(text(db.annotations) || '–')}).` } }
       : {
         label: { hu: 'Annotáció', en: 'Annotations' },
         status: matchesAnnotation(db, answers.annotation) ? 'met' : 'unmet',
-        detail: { hu: `${q(annotations)} (kell: ${label.hu.toLocaleLowerCase('hu')})`, en: `${q(annotations)} (needed: ${label.en.toLocaleLowerCase('en')})` },
+        detail: { hu: `${listHu} (kell: ${label.hu.toLocaleLowerCase('hu')})`, en: `${listEn} (needed: ${label.en.toLocaleLowerCase('en')})` },
       })
   }
 
-  return { db, criteria, fits: criteria.every((criterion) => criterion.status === 'met') }
+  const verdict: ChooserVerdict = criteria.some((c) => c.status === 'unmet') ? 'does-not-fit' : criteria.some((c) => c.status === 'unknown') ? 'unverifiable' : 'fits'
+  return { db, criteria, fits: verdict === 'fits', verdict }
 }
 
 /** Az összes adatbázis kiértékelése: előbb a megfelelők, utána a többi, mindkét csoport név szerint. */
-export function chooseDatasets(databases: ECGDatabase[], answers: ChooserAnswers): { fits: ChooserResult[]; others: ChooserResult[] } {
+export function chooseDatasets(databases: ECGDatabase[], answers: ChooserAnswers): { fits: ChooserResult[]; unverifiable: ChooserResult[]; others: ChooserResult[] } {
   const results = databases.map((db) => evaluateChoice(db, answers)).sort((a, b) => a.db.name.localeCompare(b.db.name))
-  return { fits: results.filter((result) => result.fits), others: results.filter((result) => !result.fits) }
+  return {
+    fits: results.filter((result) => result.verdict === 'fits'),
+    unverifiable: results.filter((result) => result.verdict === 'unverifiable'),
+    others: results.filter((result) => result.verdict === 'does-not-fit'),
+  }
 }
 
 export const hasAnswers = (answers: ChooserAnswers): boolean => JSON.stringify(answers) !== JSON.stringify(emptyChooserAnswers)
