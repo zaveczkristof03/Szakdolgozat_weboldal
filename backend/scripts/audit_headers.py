@@ -34,17 +34,28 @@ CATALOG_PATH = BACKEND_DIR / "data" / "catalog.json"
 OUTPUT_PATH = BACKEND_DIR / "data" / "header_audit.json"
 BASE_URL = "https://physionet.org/files/"
 
-MAX_RECORDS = 100         # ennyi felvétel fejlécét olvassuk legfeljebb adatbázisonként
+MAX_RECORDS = 600         # ennyi felvétel fejlécét olvassuk legfeljebb adatbázisonként
 MAX_FOLDERS = 4           # mappákra bontott listánál szintenként ennyi mappába lépünk be
 # Ahol a RECORDS lista több változatot is felsorol, csak a katalógusban leírtat nézzük.
 RECORD_FILTERS: dict[str, str] = {"ptb-xl/1.0.3": "records500/"}
 RECORD_LIST_DIRS: dict[str, str] = {"challenge-2017/1.0.0": "training/"}
 
-# Jelnév → jeltípus. EKG: a standard és módosított elvezetések, a Frank-féle
-# ortogonális elvezetések, illetve az „ECG” szót tartalmazó nevek.
-STANDARD_LEADS = {"I", "II", "III", "AVR", "AVL", "AVF", "V1", "V2", "V3", "V4", "V5", "V6"}
-MODIFIED_LEADS = {"MLI", "MLII", "MLIII", "ML2", "ML3", "MV1", "MV2", "MV3", "MV4", "MV5", "MV6", "D3", "V"}
-FRANK_LEADS = {"VX", "VY", "VZ", "X", "Y", "Z"}
+# Jelnév → jeltípus. EKG: a standard elvezetések, a módosított (ML…, MV…, mod.…)
+# és a bipoláris mellkasi elvezetések (CM5, CC5, V1-V2 …), a Frank-féle ortogonális
+# és az EASI-elvezetések (E-S, A-S, A-I), a régi D1–D4 jelölés, illetve az „ECG”
+# szót tartalmazó nevek. Minden más (RESP, BP, noise…) nem EKG.
+import re  # noqa: E402
+
+ECG_PATTERNS = (
+    r"(I|II|III|AVR|AVL|AVF|V[1-6])",          # standard 12 elvezetés
+    r"(ML|M)(I{1,3}|[1-6])|MV[1-6]|MOD\.?V[1-6]",  # módosított (Holter, Mason–Likar)
+    r"C[MC][1-6]|V[1-6]V[1-6]",                # bipoláris mellkasi
+    r"V[XYZ]|[XYZ]",                           # Frank-féle ortogonális
+    r"[EA]S|AI",                               # EASI
+    r"D[1-4]|DI{1,3}",                         # európai jelölés
+    r".*ECG.*",
+)
+ECG_REGEX = re.compile("^(?:" + "|".join(ECG_PATTERNS) + ")$")
 
 
 def normalize(name: str) -> str:
@@ -52,11 +63,8 @@ def normalize(name: str) -> str:
 
 
 def classify(name: str) -> str:
-    """``ecg`` vagy ``other`` (légzés, vérnyomás, jelölőcsatorna stb.)."""
-    n = normalize(name)
-    if n in STANDARD_LEADS or n in MODIFIED_LEADS or n in FRANK_LEADS or "ECG" in n:
-        return "ecg"
-    return "other"
+    """``ecg`` vagy ``other`` (légzés, vérnyomás, zaj- és jelölőcsatorna stb.)."""
+    return "ecg" if ECG_REGEX.match(normalize(name)) else "other"
 
 
 def pick_evenly(items: list[str], k: int) -> list[str]:
@@ -100,11 +108,15 @@ def read_one(wfdb: Any, requests: Any, database: str, record: str) -> dict[str, 
         return {"record": record, "error": f"{type(exc).__name__}: {exc}"}
     names = list(header.sig_name or [])
     files = sorted(set(header.file_name or []))
+    has_signal_file: bool | None = bool(files)
     try:
-        has_signal_file: bool | None = bool(files) and all(
-            requests.head(f"{BASE_URL}{pn_dir}/{f}", timeout=60, allow_redirects=True).status_code == 200
-            for f in files
-        )
+        for f in files:
+            code = requests.head(f"{BASE_URL}{pn_dir}/{f}", timeout=60, allow_redirects=True).status_code
+            if code == 404:
+                has_signal_file = False
+            elif code != 200:  # pl. 429 (túl sok kérés) vagy 5xx: nem tudjuk eldönteni
+                has_signal_file = None
+                break
     except Exception:  # noqa: BLE001 – hálózati hiba: nem tudjuk, ezt jelöljük
         has_signal_file = None
     fs = float(header.fs) if header.fs else None
@@ -136,6 +148,10 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "signal_channels": span("n_sig"),
         "ecg_leads": span("ecg"),
         "frequencies": sorted({r["fs"] for r in ok if r["fs"]}),
+        "frequency_counts": {str(fs): sum(r["fs"] == fs for r in ok) for fs in sorted({r["fs"] for r in ok if r["fs"]})},
+        "ecg_lead_counts": {str(n): sum(r["ecg"] == n for r in ok) for n in sorted({r["ecg"] for r in ok})},
+        "channel_counts": {str(n): sum(r["n_sig"] == n for r in ok) for n in sorted({r["n_sig"] for r in ok})},
+        "records_by_frequency": {str(fs): [r["record"] for r in ok if r["fs"] == fs][:10] for fs in sorted({r["fs"] for r in ok if r["fs"]})},
         "seconds": span("seconds"),
         "signal_names": sorted({n for r in ok for n in r["signal_names"]}),
         "non_ecg_signals": sorted({n for r in ok for n in r["signal_names"] if classify(n) != "ecg"}),
