@@ -1,0 +1,1462 @@
+{
+ "generated": "2026-12-10",
+ "max_records": 600,
+ "databases": {
+  "mitdb/1.0.0": {
+   "records_checked": 48,
+   "header_errors": 0,
+   "records_without_signal_file": [],
+   "signal_file_check_failed": 0,
+   "channel_layouts": [
+    "MLII V1",
+    "MLII V2",
+    "MLII V4",
+    "MLII V5",
+    "V5 MLII",
+    "V5 V2"
+   ],
+   "signal_channels": [
+    2,
+    2
+   ],
+   "ecg_leads": [
+    2,
+    2
+   ],
+   "frequencies": [
+    360.0
+   ],
+   "frequency_counts": {
+    "360.0": 48
+   },
+   "ecg_lead_counts": {
+    "2": 48
+   },
+   "channel_counts": {
+    "2": 48
+   },
+   "records_by_frequency": {
+    "360.0": [
+     "100",
+     "101",
+     "102",
+     "103",
+     "104",
+     "105",
+     "106",
+     "107",
+     "108",
+     "109"
+    ]
+   },
+   "seconds": [
+    1805.6,
+    1805.6
+   ],
+   "signal_names": [
+    "MLII",
+    "V1",
+    "V2",
+    "V4",
+    "V5"
+   ],
+   "non_ecg_signals": [],
+   "units": [
+    "mV"
+   ],
+   "records_listed": 48,
+   "catalog": {
+    "records": 48,
+    "frequency": 360,
+    "leads": 2,
+    "signal_channels": null
+   }
+  },
+  "ptb-xl/1.0.3": {
+   "records_checked": 600,
+   "header_errors": 0,
+   "records_without_signal_file": [],
+   "signal_file_check_failed": 13,
+   "channel_layouts": [
+    "I II III AVR AVL AVF V1 V2 V3 V4 V5 V6"
+   ],
+   "signal_channels": [
+    12,
+    12
+   ],
+   "ecg_leads": [
+    12,
+    12
+   ],
+   "frequencies": [
+    500.0
+   ],
+   "frequency_counts": {
+    "500.0": 600
+   },
+   "ecg_lead_counts": {
+    "12": 600
+   },
+   "channel_counts": {
+    "12": 600
+   },
+   "records_by_frequency": {
+    "500.0": [
+     "records500/00000/00002_hr",
+     "records500/00000/00038_hr",
+     "records500/00000/00074_hr",
+     "records500/00000/00110_hr",
+     "records500/00000/00154_hr",
+     "records500/00000/00190_hr",
+     "records500/00000/00226_hr",
+     "records500/00000/00263_hr",
+     "records500/00000/00299_hr",
+     "records500/00000/00335_hr"
+    ]
+   },
+   "seconds": [
+    10.0,
+    10.0
+   ],
+   "signal_names": [
+    "AVF",
+    "AVL",
+    "AVR",
+    "I",
+    "II",
+    "III",
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6"
+   ],
+   "non_ecg_signals": [],
+   "units": [
+    "mV"
+   ],
+   "records_listed": 21798,
+   "catalog": {
+    "records": 21799,
+    "frequency": 500,
+    "leads": 12,
+    "signal_channels": null
+   }
+  },
+  "afdb/1.0.0": {
+   "records_checked": 25,
+   "header_errors": 0,
+   "records_without_signal_file": [
+    "00735",
+    "03665"
+   ],
+   "signal_file_check_failed": 0,
+   "channel_layouts": [
+    "",
+    "ECG1 ECG2"
+   ],
+   "signal_channels": [
+    0,
+    2
+   ],
+   "ecg_leads": [
+    0,
+    2
+   ],
+   "frequencies": [
+    250.0
+   ],
+   "frequency_counts": {
+    "250.0": 25
+   },
+   "ecg_lead_counts": {
+    "0": 2,
+    "2": 23
+   },
+   "channel_counts": {
+    "0": 2,
+    "2": 23
+   },
+   "records_by_frequency": {
+    "250.0": [
+     "00735",
+     "03665",
+     "04015",
+     "04043",
+     "04048",
+     "04126",
+     "04746",
+     "04908",
+     "04936",
+     "05091"
+    ]
+   },
+   "seconds": [
+    33300.0,
+    36823.0
+   ],
+   "signal_names": [
+    "ECG1",
+    "ECG2"
+   ],
+   "non_ecg_signals": [],
+   "units": [
+    "mV"
+   ],
+   "records_listed": 25,
+   "catalog": {
+    "records": 25,
+    "frequency": 250,
+    "leads": 2,
+    "signal_channels": null
+   }
+  },
+  "edb/1.0.0": {
+   "records_checked": 90,
+   "header_errors": 0,
+   "records_without_signal_file": [],
+   "signal_file_check_failed": 1,
+   "channel_layouts": [
+    "D3 V4",
+    "MLIII V3",
+    "MLIII V4",
+    "V1 V5",
+    "V2 MLIII",
+    "V2 V4",
+    "V2 V5",
+    "V3 MLIII",
+    "V3 V5",
+    "V4 MLIII",
+    "V5 MLI",
+    "V5 MLIII"
+   ],
+   "signal_channels": [
+    2,
+    2
+   ],
+   "ecg_leads": [
+    2,
+    2
+   ],
+   "frequencies": [
+    250.0
+   ],
+   "frequency_counts": {
+    "250.0": 90
+   },
+   "ecg_lead_counts": {
+    "2": 90
+   },
+   "channel_counts": {
+    "2": 90
+   },
+   "records_by_frequency": {
+    "250.0": [
+     "e0103",
+     "e0104",
+     "e0105",
+     "e0106",
+     "e0107",
+     "e0108",
+     "e0110",
+     "e0111",
+     "e0112",
+     "e0113"
+    ]
+   },
+   "seconds": [
+    7200.0,
+    7200.0
+   ],
+   "signal_names": [
+    "D3",
+    "MLI",
+    "MLIII",
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5"
+   ],
+   "non_ecg_signals": [],
+   "units": [
+    "mV"
+   ],
+   "records_listed": 90,
+   "catalog": {
+    "records": 90,
+    "frequency": 250,
+    "leads": 2,
+    "signal_channels": null
+   }
+  },
+  "ltdb/1.0.0": {
+   "records_checked": 7,
+   "header_errors": 0,
+   "records_without_signal_file": [],
+   "signal_file_check_failed": 0,
+   "channel_layouts": [
+    "ECG1 ECG2",
+    "ECG1 ECG2 ECG3"
+   ],
+   "signal_channels": [
+    2,
+    3
+   ],
+   "ecg_leads": [
+    2,
+    3
+   ],
+   "frequencies": [
+    128.0
+   ],
+   "frequency_counts": {
+    "128.0": 7
+   },
+   "ecg_lead_counts": {
+    "2": 6,
+    "3": 1
+   },
+   "channel_counts": {
+    "2": 6,
+    "3": 1
+   },
+   "records_by_frequency": {
+    "128.0": [
+     "14046",
+     "14134",
+     "14149",
+     "14157",
+     "14172",
+     "14184",
+     "15814"
+    ]
+   },
+   "seconds": [
+    50160.0,
+    85920.0
+   ],
+   "signal_names": [
+    "ECG1",
+    "ECG2",
+    "ECG3"
+   ],
+   "non_ecg_signals": [],
+   "units": [
+    "mV"
+   ],
+   "records_listed": 7,
+   "catalog": {
+    "records": 7,
+    "frequency": 128,
+    "leads": 2,
+    "signal_channels": null
+   }
+  },
+  "nsrdb/1.0.0": {
+   "records_checked": 18,
+   "header_errors": 0,
+   "records_without_signal_file": [],
+   "signal_file_check_failed": 0,
+   "channel_layouts": [
+    "ECG1 ECG2"
+   ],
+   "signal_channels": [
+    2,
+    2
+   ],
+   "ecg_leads": [
+    2,
+    2
+   ],
+   "frequencies": [
+    128.0
+   ],
+   "frequency_counts": {
+    "128.0": 18
+   },
+   "ecg_lead_counts": {
+    "2": 18
+   },
+   "channel_counts": {
+    "2": 18
+   },
+   "records_by_frequency": {
+    "128.0": [
+     "16265",
+     "16272",
+     "16273",
+     "16420",
+     "16483",
+     "16539",
+     "16773",
+     "16786",
+     "16795",
+     "17052"
+    ]
+   },
+   "seconds": [
+    83280.0,
+    93440.0
+   ],
+   "signal_names": [
+    "ECG1",
+    "ECG2"
+   ],
+   "non_ecg_signals": [],
+   "units": [
+    "mV"
+   ],
+   "records_listed": 18,
+   "catalog": {
+    "records": 18,
+    "frequency": 128,
+    "leads": 2,
+    "signal_channels": null
+   }
+  },
+  "nstdb/1.0.0": {
+   "records_checked": 15,
+   "header_errors": 0,
+   "records_without_signal_file": [],
+   "signal_file_check_failed": 0,
+   "channel_layouts": [
+    "MLII V1",
+    "noise1 noise2"
+   ],
+   "signal_channels": [
+    2,
+    2
+   ],
+   "ecg_leads": [
+    0,
+    2
+   ],
+   "frequencies": [
+    360.0
+   ],
+   "frequency_counts": {
+    "360.0": 15
+   },
+   "ecg_lead_counts": {
+    "0": 3,
+    "2": 12
+   },
+   "channel_counts": {
+    "2": 15
+   },
+   "records_by_frequency": {
+    "360.0": [
+     "118e00",
+     "118e06",
+     "118e12",
+     "118e18",
+     "118e24",
+     "118e_6",
+     "119e00",
+     "119e06",
+     "119e12",
+     "119e18"
+    ]
+   },
+   "seconds": [
+    1805.6,
+    1805.6
+   ],
+   "signal_names": [
+    "MLII",
+    "V1",
+    "noise1",
+    "noise2"
+   ],
+   "non_ecg_signals": [
+    "noise1",
+    "noise2"
+   ],
+   "units": [
+    "mV"
+   ],
+   "records_listed": 15,
+   "catalog": {
+    "records": 12,
+    "frequency": 360,
+    "leads": 2,
+    "signal_channels": null
+   }
+  },
+  "qtdb/1.0.0": {
+   "records_checked": 105,
+   "header_errors": 0,
+   "records_without_signal_file": [],
+   "signal_file_check_failed": 0,
+   "channel_layouts": [
+    "CM2 ML5",
+    "CM5 CC5",
+    "CM5 CM2",
+    "CM5 CM4",
+    "CM5 ML5",
+    "CM5 mod.V1",
+    "D3 D4",
+    "D3 V3",
+    "D3 V4",
+    "ECG1 ECG2",
+    "MLII V1",
+    "MLII V2"
+   ],
+   "signal_channels": [
+    2,
+    2
+   ],
+   "ecg_leads": [
+    2,
+    2
+   ],
+   "frequencies": [
+    250.0
+   ],
+   "frequency_counts": {
+    "250.0": 105
+   },
+   "ecg_lead_counts": {
+    "2": 105
+   },
+   "channel_counts": {
+    "2": 105
+   },
+   "records_by_frequency": {
+    "250.0": [
+     "sel100",
+     "sel102",
+     "sel103",
+     "sel104",
+     "sel114",
+     "sel116",
+     "sel117",
+     "sel123",
+     "sel14046",
+     "sel14157"
+    ]
+   },
+   "seconds": [
+    900.0,
+    900.0
+   ],
+   "signal_names": [
+    "CC5",
+    "CM2",
+    "CM4",
+    "CM5",
+    "D3",
+    "D4",
+    "ECG1",
+    "ECG2",
+    "ML5",
+    "MLII",
+    "V1",
+    "V1-V2",
+    "V2",
+    "V2-V3",
+    "V3",
+    "V4",
+    "V4-V5",
+    "V5",
+    "mod.V1"
+   ],
+   "non_ecg_signals": [],
+   "units": [
+    "mV"
+   ],
+   "records_listed": 105,
+   "catalog": {
+    "records": 105,
+    "frequency": 250,
+    "leads": 2,
+    "signal_channels": null
+   }
+  },
+  "ptbdb/1.0.0": {
+   "records_checked": 549,
+   "header_errors": 0,
+   "records_without_signal_file": [],
+   "signal_file_check_failed": 22,
+   "channel_layouts": [
+    "i ii iii avr avl avf v1 v2 v3 v4 v5 v6 vx vy vz"
+   ],
+   "signal_channels": [
+    15,
+    15
+   ],
+   "ecg_leads": [
+    15,
+    15
+   ],
+   "frequencies": [
+    1000.0
+   ],
+   "frequency_counts": {
+    "1000.0": 549
+   },
+   "ecg_lead_counts": {
+    "15": 549
+   },
+   "channel_counts": {
+    "15": 549
+   },
+   "records_by_frequency": {
+    "1000.0": [
+     "patient001/s0010_re",
+     "patient001/s0014lre",
+     "patient001/s0016lre",
+     "patient002/s0015lre",
+     "patient003/s0017lre",
+     "patient004/s0020are",
+     "patient004/s0020bre",
+     "patient005/s0021are",
+     "patient005/s0021bre",
+     "patient005/s0025lre"
+    ]
+   },
+   "seconds": [
+    32.0,
+    120.0
+   ],
+   "signal_names": [
+    "avf",
+    "avl",
+    "avr",
+    "i",
+    "ii",
+    "iii",
+    "v1",
+    "v2",
+    "v3",
+    "v4",
+    "v5",
+    "v6",
+    "vx",
+    "vy",
+    "vz"
+   ],
+   "non_ecg_signals": [],
+   "units": [
+    "mV"
+   ],
+   "records_listed": 549,
+   "catalog": {
+    "records": 549,
+    "frequency": 1000,
+    "leads": 15,
+    "signal_channels": null
+   }
+  },
+  "incartdb/1.0.0": {
+   "records_checked": 75,
+   "header_errors": 0,
+   "records_without_signal_file": [],
+   "signal_file_check_failed": 0,
+   "channel_layouts": [
+    "I II III AVR AVL AVF V1 V2 V3 V4 V5 V6"
+   ],
+   "signal_channels": [
+    12,
+    12
+   ],
+   "ecg_leads": [
+    12,
+    12
+   ],
+   "frequencies": [
+    257.0
+   ],
+   "frequency_counts": {
+    "257.0": 75
+   },
+   "ecg_lead_counts": {
+    "12": 75
+   },
+   "channel_counts": {
+    "12": 75
+   },
+   "records_by_frequency": {
+    "257.0": [
+     "I01",
+     "I02",
+     "I03",
+     "I04",
+     "I05",
+     "I06",
+     "I07",
+     "I08",
+     "I09",
+     "I10"
+    ]
+   },
+   "seconds": [
+    1800.0,
+    1800.0
+   ],
+   "signal_names": [
+    "AVF",
+    "AVL",
+    "AVR",
+    "I",
+    "II",
+    "III",
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6"
+   ],
+   "non_ecg_signals": [],
+   "units": [
+    "mV"
+   ],
+   "records_listed": 75,
+   "catalog": {
+    "records": 75,
+    "frequency": 257,
+    "leads": 12,
+    "signal_channels": null
+   }
+  },
+  "ltstdb/1.0.0": {
+   "records_checked": 86,
+   "header_errors": 0,
+   "records_without_signal_file": [],
+   "signal_file_check_failed": 0,
+   "channel_layouts": [
+    "E-S A-S A-I",
+    "ECG ECG",
+    "ML2 MV2",
+    "MLIII V3",
+    "MLIII V4",
+    "V2 MLIII",
+    "V4 MLIII",
+    "V4 V3 II",
+    "V5 MLIII",
+    "V5 V2",
+    "V6 II V5",
+    "V6 V5 aVF"
+   ],
+   "signal_channels": [
+    2,
+    3
+   ],
+   "ecg_leads": [
+    2,
+    3
+   ],
+   "frequencies": [
+    250.0
+   ],
+   "frequency_counts": {
+    "250.0": 86
+   },
+   "ecg_lead_counts": {
+    "2": 68,
+    "3": 18
+   },
+   "channel_counts": {
+    "2": 68,
+    "3": 18
+   },
+   "records_by_frequency": {
+    "250.0": [
+     "s20011",
+     "s20021",
+     "s20031",
+     "s20041",
+     "s20051",
+     "s20061",
+     "s20071",
+     "s20081",
+     "s20091",
+     "s20101"
+    ]
+   },
+   "seconds": [
+    60800.0,
+    172200.0
+   ],
+   "signal_names": [
+    "A-I",
+    "A-S",
+    "E-S",
+    "ECG",
+    "II",
+    "ML2",
+    "MLIII",
+    "MV2",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "aVF"
+   ],
+   "non_ecg_signals": [],
+   "units": [
+    "mV",
+    "mv"
+   ],
+   "records_listed": 86,
+   "catalog": {
+    "records": 86,
+    "frequency": 250,
+    "leads": 2,
+    "signal_channels": null
+   }
+  },
+  "svdb/1.0.0": {
+   "records_checked": 78,
+   "header_errors": 0,
+   "records_without_signal_file": [],
+   "signal_file_check_failed": 1,
+   "channel_layouts": [
+    "ECG1 ECG2"
+   ],
+   "signal_channels": [
+    2,
+    2
+   ],
+   "ecg_leads": [
+    2,
+    2
+   ],
+   "frequencies": [
+    128.0
+   ],
+   "frequency_counts": {
+    "128.0": 78
+   },
+   "ecg_lead_counts": {
+    "2": 78
+   },
+   "channel_counts": {
+    "2": 78
+   },
+   "records_by_frequency": {
+    "128.0": [
+     "800",
+     "801",
+     "802",
+     "803",
+     "804",
+     "805",
+     "806",
+     "807",
+     "808",
+     "809"
+    ]
+   },
+   "seconds": [
+    1800.0,
+    1800.0
+   ],
+   "signal_names": [
+    "ECG1",
+    "ECG2"
+   ],
+   "non_ecg_signals": [],
+   "units": [
+    "mV"
+   ],
+   "records_listed": 78,
+   "catalog": {
+    "records": 78,
+    "frequency": 128,
+    "leads": 2,
+    "signal_channels": null
+   }
+  },
+  "cudb/1.0.0": {
+   "records_checked": 35,
+   "header_errors": 0,
+   "records_without_signal_file": [],
+   "signal_file_check_failed": 1,
+   "channel_layouts": [
+    "ECG"
+   ],
+   "signal_channels": [
+    1,
+    1
+   ],
+   "ecg_leads": [
+    1,
+    1
+   ],
+   "frequencies": [
+    250.0
+   ],
+   "frequency_counts": {
+    "250.0": 35
+   },
+   "ecg_lead_counts": {
+    "1": 35
+   },
+   "channel_counts": {
+    "1": 35
+   },
+   "records_by_frequency": {
+    "250.0": [
+     "cu01",
+     "cu02",
+     "cu03",
+     "cu04",
+     "cu05",
+     "cu06",
+     "cu07",
+     "cu08",
+     "cu09",
+     "cu10"
+    ]
+   },
+   "seconds": [
+    508.9,
+    508.9
+   ],
+   "signal_names": [
+    "ECG"
+   ],
+   "non_ecg_signals": [],
+   "units": [
+    "mV"
+   ],
+   "records_listed": 35,
+   "catalog": {
+    "records": 35,
+    "frequency": 250,
+    "leads": 2,
+    "signal_channels": null
+   }
+  },
+  "sddb/1.0.0": {
+   "records_checked": 23,
+   "header_errors": 0,
+   "records_without_signal_file": [],
+   "signal_file_check_failed": 0,
+   "channel_layouts": [
+    "ECG ECG"
+   ],
+   "signal_channels": [
+    2,
+    2
+   ],
+   "ecg_leads": [
+    2,
+    2
+   ],
+   "frequencies": [
+    250.0
+   ],
+   "frequency_counts": {
+    "250.0": 23
+   },
+   "ecg_lead_counts": {
+    "2": 23
+   },
+   "channel_counts": {
+    "2": 23
+   },
+   "records_by_frequency": {
+    "250.0": [
+     "30",
+     "31",
+     "32",
+     "33",
+     "34",
+     "35",
+     "36",
+     "37",
+     "38",
+     "39"
+    ]
+   },
+   "seconds": [
+    14160.0,
+    90510.0
+   ],
+   "signal_names": [
+    "ECG"
+   ],
+   "non_ecg_signals": [],
+   "units": [
+    "mV"
+   ],
+   "records_listed": 23,
+   "catalog": {
+    "records": 23,
+    "frequency": 250,
+    "leads": 2,
+    "signal_channels": null
+   }
+  },
+  "vfdb/1.0.0": {
+   "records_checked": 22,
+   "header_errors": 0,
+   "records_without_signal_file": [],
+   "signal_file_check_failed": 0,
+   "channel_layouts": [
+    "ECG ECG"
+   ],
+   "signal_channels": [
+    2,
+    2
+   ],
+   "ecg_leads": [
+    2,
+    2
+   ],
+   "frequencies": [
+    250.0
+   ],
+   "frequency_counts": {
+    "250.0": 22
+   },
+   "ecg_lead_counts": {
+    "2": 22
+   },
+   "channel_counts": {
+    "2": 22
+   },
+   "records_by_frequency": {
+    "250.0": [
+     "418",
+     "419",
+     "420",
+     "421",
+     "422",
+     "423",
+     "424",
+     "425",
+     "426",
+     "427"
+    ]
+   },
+   "seconds": [
+    2100.0,
+    2100.0
+   ],
+   "signal_names": [
+    "ECG"
+   ],
+   "non_ecg_signals": [],
+   "units": [
+    "mV"
+   ],
+   "records_listed": 22,
+   "catalog": {
+    "records": 22,
+    "frequency": 250,
+    "leads": 2,
+    "signal_channels": null
+   }
+  },
+  "chfdb/1.0.0": {
+   "records_checked": 15,
+   "header_errors": 0,
+   "records_without_signal_file": [],
+   "signal_file_check_failed": 0,
+   "channel_layouts": [
+    "ECG1 ECG2"
+   ],
+   "signal_channels": [
+    2,
+    2
+   ],
+   "ecg_leads": [
+    2,
+    2
+   ],
+   "frequencies": [
+    250.0
+   ],
+   "frequency_counts": {
+    "250.0": 15
+   },
+   "ecg_lead_counts": {
+    "2": 15
+   },
+   "channel_counts": {
+    "2": 15
+   },
+   "records_by_frequency": {
+    "250.0": [
+     "chf01",
+     "chf02",
+     "chf03",
+     "chf04",
+     "chf05",
+     "chf06",
+     "chf07",
+     "chf08",
+     "chf09",
+     "chf10"
+    ]
+   },
+   "seconds": [
+    71159.8,
+    71995.4
+   ],
+   "signal_names": [
+    "ECG1",
+    "ECG2"
+   ],
+   "non_ecg_signals": [],
+   "units": [
+    "mV"
+   ],
+   "records_listed": 15,
+   "catalog": {
+    "records": 15,
+    "frequency": 250,
+    "leads": 2,
+    "signal_channels": null
+   }
+  },
+  "fantasia/1.0.0": {
+   "records_checked": 40,
+   "header_errors": 0,
+   "records_without_signal_file": [],
+   "signal_file_check_failed": 0,
+   "channel_layouts": [
+    "RESP ECG",
+    "RESP ECG BP"
+   ],
+   "signal_channels": [
+    2,
+    3
+   ],
+   "ecg_leads": [
+    1,
+    1
+   ],
+   "frequencies": [
+    250.0,
+    333.0
+   ],
+   "frequency_counts": {
+    "250.0": 39,
+    "333.0": 1
+   },
+   "ecg_lead_counts": {
+    "1": 40
+   },
+   "channel_counts": {
+    "2": 20,
+    "3": 20
+   },
+   "records_by_frequency": {
+    "250.0": [
+     "f1o01",
+     "f1o02",
+     "f1o03",
+     "f1o04",
+     "f1o05",
+     "f1o06",
+     "f1o07",
+     "f1o08",
+     "f1o09",
+     "f1o10"
+    ],
+    "333.0": [
+     "f2y02"
+    ]
+   },
+   "seconds": [
+    6234.2,
+    7318.4
+   ],
+   "signal_names": [
+    "BP",
+    "ECG",
+    "RESP"
+   ],
+   "non_ecg_signals": [
+    "BP",
+    "RESP"
+   ],
+   "units": [
+    "mV"
+   ],
+   "records_listed": 40,
+   "catalog": {
+    "records": 40,
+    "frequency": 250,
+    "leads": 2,
+    "signal_channels": null
+   }
+  },
+  "ltafdb/1.0.0": {
+   "records_checked": 84,
+   "header_errors": 0,
+   "records_without_signal_file": [],
+   "signal_file_check_failed": 0,
+   "channel_layouts": [
+    "ECG ECG"
+   ],
+   "signal_channels": [
+    2,
+    2
+   ],
+   "ecg_leads": [
+    2,
+    2
+   ],
+   "frequencies": [
+    128.0
+   ],
+   "frequency_counts": {
+    "128.0": 84
+   },
+   "ecg_lead_counts": {
+    "2": 84
+   },
+   "channel_counts": {
+    "2": 84
+   },
+   "records_by_frequency": {
+    "128.0": [
+     "00",
+     "01",
+     "03",
+     "05",
+     "06",
+     "07",
+     "08",
+     "10",
+     "100",
+     "101"
+    ]
+   },
+   "seconds": [
+    22080.0,
+    94860.0
+   ],
+   "signal_names": [
+    "ECG"
+   ],
+   "non_ecg_signals": [],
+   "units": [
+    "mV"
+   ],
+   "records_listed": 84,
+   "catalog": {
+    "records": 84,
+    "frequency": 128,
+    "leads": 2,
+    "signal_channels": null
+   }
+  },
+  "ludb/1.0.1": {
+   "records_checked": 200,
+   "header_errors": 0,
+   "records_without_signal_file": [],
+   "signal_file_check_failed": 0,
+   "channel_layouts": [
+    "i ii iii avr avl avf v1 v2 v3 v4 v5 v6"
+   ],
+   "signal_channels": [
+    12,
+    12
+   ],
+   "ecg_leads": [
+    12,
+    12
+   ],
+   "frequencies": [
+    500.0
+   ],
+   "frequency_counts": {
+    "500.0": 200
+   },
+   "ecg_lead_counts": {
+    "12": 200
+   },
+   "channel_counts": {
+    "12": 200
+   },
+   "records_by_frequency": {
+    "500.0": [
+     "data/1",
+     "data/2",
+     "data/3",
+     "data/4",
+     "data/5",
+     "data/6",
+     "data/7",
+     "data/8",
+     "data/9",
+     "data/10"
+    ]
+   },
+   "seconds": [
+    10.0,
+    10.0
+   ],
+   "signal_names": [
+    "avf",
+    "avl",
+    "avr",
+    "i",
+    "ii",
+    "iii",
+    "v1",
+    "v2",
+    "v3",
+    "v4",
+    "v5",
+    "v6"
+   ],
+   "non_ecg_signals": [],
+   "units": [
+    "mV"
+   ],
+   "records_listed": 200,
+   "catalog": {
+    "records": 200,
+    "frequency": 500,
+    "leads": 12,
+    "signal_channels": null
+   }
+  },
+  "ecg-arrhythmia/1.0.0": {
+   "records_checked": 400,
+   "header_errors": 0,
+   "records_without_signal_file": [],
+   "signal_file_check_failed": 0,
+   "channel_layouts": [
+    "I II III aVR aVL aVF V1 V2 V3 V4 V5 V6",
+    "II III aVR aVL aVF V1 V2 V3 V4 V5 V6"
+   ],
+   "signal_channels": [
+    12,
+    12
+   ],
+   "ecg_leads": [
+    11,
+    12
+   ],
+   "frequencies": [
+    500.0
+   ],
+   "frequency_counts": {
+    "500.0": 400
+   },
+   "ecg_lead_counts": {
+    "11": 1,
+    "12": 399
+   },
+   "channel_counts": {
+    "12": 400
+   },
+   "records_by_frequency": {
+    "500.0": [
+     "WFDBRecords/01/010/JS00001",
+     "WFDBRecords/01/010/JS00002",
+     "WFDBRecords/01/010/JS00004",
+     "WFDBRecords/01/010/JS00005",
+     "WFDBRecords/01/010/JS00006",
+     "WFDBRecords/01/010/JS00007",
+     "WFDBRecords/01/010/JS00008",
+     "WFDBRecords/01/010/JS00009",
+     "WFDBRecords/01/010/JS00010",
+     "WFDBRecords/01/010/JS00011"
+    ]
+   },
+   "seconds": [
+    10.0,
+    10.0
+   ],
+   "signal_names": [
+    "I",
+    "II",
+    "III",
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "aVF",
+    "aVL",
+    "aVR"
+   ],
+   "non_ecg_signals": [],
+   "units": [
+    "mV"
+   ],
+   "records_listed": null,
+   "catalog": {
+    "records": 45152,
+    "frequency": 500,
+    "leads": 12,
+    "signal_channels": null
+   }
+  },
+  "challenge-2017/1.0.0": {
+   "records_checked": 600,
+   "header_errors": 0,
+   "records_without_signal_file": [],
+   "signal_file_check_failed": 2,
+   "channel_layouts": [
+    "ECG"
+   ],
+   "signal_channels": [
+    1,
+    1
+   ],
+   "ecg_leads": [
+    1,
+    1
+   ],
+   "frequencies": [
+    300.0
+   ],
+   "frequency_counts": {
+    "300.0": 600
+   },
+   "ecg_lead_counts": {
+    "1": 600
+   },
+   "channel_counts": {
+    "1": 600
+   },
+   "records_by_frequency": {
+    "300.0": [
+     "training/A00/A00001",
+     "training/A00/A00015",
+     "training/A00/A00029",
+     "training/A00/A00043",
+     "training/A00/A00057",
+     "training/A00/A00072",
+     "training/A00/A00086",
+     "training/A00/A00100",
+     "training/A00/A00114",
+     "training/A00/A00128"
+    ]
+   },
+   "seconds": [
+    10.8,
+    60.6
+   ],
+   "signal_names": [
+    "ECG"
+   ],
+   "non_ecg_signals": [],
+   "units": [
+    "mV"
+   ],
+   "records_listed": 8528,
+   "catalog": {
+    "records": 8528,
+    "frequency": 300,
+    "leads": 1,
+    "signal_channels": null
+   }
+  }
+ }
+}
